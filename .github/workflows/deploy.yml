@@ -71,4 +71,4 @@ jobs:
         with:
           artifact_name: lunar-pages-${{ github.run_id }}-${{ github.run_attempt }}
 
-# Publish the refreshed Lunar hero, CJK pixel typography, fixed title dock, and interactive theme controls.
+# Publish the refined crescent hero, unified pixel typography, and spring-toggle controls.
