@@ -661,7 +661,7 @@ $('walking').addEventListener('change', (event) => {
   }
   viewer.setWalking(enabled);
   $('playerstatus').textContent = enabled
-    ? '行走展示已开启 · 摆臂、步态与披风弹性摆动'
+    ? '行走展示已开启 · 自然步态与披风前后摆动'
     : '行走展示已关闭 · 已恢复站立姿势';
 });
 $('allOn').addEventListener('click', () => {
