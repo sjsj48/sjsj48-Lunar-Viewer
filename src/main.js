@@ -213,7 +213,7 @@ async function getOfficialCapeBitmap(uuid) {
       if (!response.ok) throw new Error('玩家资料接口 HTTP ' + response.status);
       const profile = await response.json();
       if (!profile.capeHash && !profile.capeUrl) return null;
-      const capeResponse = await fetch('https://skinrender.dev/render/' + encodeURIComponent(key) + '/cape?size=160');
+      const capeResponse = await fetch('https://skinrender.dev/render/' + encodeURIComponent(key) + '/cape?size=16');
       if (!capeResponse.ok) throw new Error('官方披风图像接口 HTTP ' + capeResponse.status);
       const bitmap = await createImageBitmap(await capeResponse.blob());
       if (bitmap.width < 10 || bitmap.height < 16) {
@@ -238,14 +238,14 @@ async function attachOfficialCape(model, uuid) {
   canvas.height = 16;
   const context = canvas.getContext('2d');
   if (!context) return false;
-  context.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, 10, 16);
+  context.drawImage(bitmap, 0, 0, 10, 16);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = 'srgb';
   const geometry = new PlaneGeometry(10 / 16, 16 / 16);
   const material = new MeshBasicMaterial({ map: texture, transparent: true, side: DoubleSide });
   const cape = new Mesh(geometry, material);
   cape.name = 'MojangOfficialCape';
-  cape.position.set(0, 1.0, -0.13);
+  cape.position.set(0, 1.0, 0.13);
   cape.rotation.x = 0.08;
   const playerScene = model.object.children[0];
   if (!playerScene) {
