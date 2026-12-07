@@ -1,7 +1,7 @@
 import { Viewer } from './viewer.js';
 import { lunarProvider } from '../vendor/assetviewer/src/providers/lunar/index.ts';
 import { skinName } from '../vendor/assetviewer/src/skin.ts';
-import { CanvasTexture, DoubleSide, Mesh, MeshBasicMaterial, PlaneGeometry, RGBAFormat, UnsignedByteType, Vector2, WebGLRenderTarget } from 'three';
+import { BoxGeometry, CanvasTexture, DoubleSide, Mesh, MeshStandardMaterial, NearestFilter, RGBAFormat, SRGBColorSpace, UnsignedByteType, Vector2, WebGLRenderTarget } from 'three';
 
 const $ = (id) => document.getElementById(id);
 const previewHost = document.querySelector('.preview');
@@ -203,27 +203,114 @@ async function resolveWearables(items) {
   };
 }
 
+function setOfficialCapeUvs(box) {
+  const toFaceVertices = (x1, y1, x2, y2) => [
+    new Vector2(x1 / 64, 1 - y2 / 32),
+    new Vector2(x2 / 64, 1 - y2 / 32),
+    new Vector2(x2 / 64, 1 - y1 / 32),
+    new Vector2(x1 / 64, 1 - y1 / 32)
+  ];
+  const u = 0, v = 0, width = 10, height = 16, depth = 1;
+  const top = toFaceVertices(u + depth, v, u + width + depth, v + depth);
+  const bottom = toFaceVertices(u + width + depth, v, u + width * 2 + depth, v + depth);
+  const left = toFaceVertices(u, v + depth, u + depth, v + depth + height);
+  const front = toFaceVertices(u + depth, v + depth, u + width + depth, v + depth + height);
+  const right = toFaceVertices(u + width + depth, v + depth, u + width + depth * 2, v + height + depth);
+  const back = toFaceVertices(u + width + depth * 2, v + depth, u + width * 2 + depth * 2, v + height + depth);
+  const faces = [
+    [right[3], right[2], right[0], right[1]],
+    [left[3], left[2], left[0], left[1]],
+    [top[3], top[2], top[0], top[1]],
+    [bottom[0], bottom[1], bottom[3], bottom[2]],
+    [front[3], front[2], front[0], front[1]],
+    [back[3], back[2], back[0], back[1]]
+  ];
+  const values = [];
+  for (const face of faces) for (const point of face) values.push(point.x, point.y);
+  box.attributes.uv.set(new Float32Array(values));
+  box.attributes.uv.needsUpdate = true;
+}
+
+async function fetchMojangCapeBitmap(uuid) {
+  const profileUrl = 'https://playerdb.co/api/player/minecraft/' + encodeURIComponent(uuidDash(uuid));
+  const response = await fetch(profileUrl, {
+    mode: 'cors',
+    headers: { Accept: 'application/json' },
+    cache: 'no-store'
+  });
+  if (!response.ok) throw new Error('PlayerDB 玩家资料 HTTP ' + response.status);
+  const payload = await response.json();
+  const texturesProperty = payload.data?.player?.properties?.find(property => property.name === 'textures');
+  if (!texturesProperty?.value) throw new Error('PlayerDB 没有返回 Mojang textures 属性');
+  let decoded;
+  try {
+    decoded = JSON.parse(atob(texturesProperty.value));
+  } catch {
+    throw new Error('无法解码 Mojang textures 属性');
+  }
+  const capeUrl = decoded.textures?.CAPE?.url;
+  if (!capeUrl) return null;
+
+  let safeCapeUrl;
+  try {
+    safeCapeUrl = new URL(capeUrl);
+  } catch {
+    throw new Error('Mojang 官方披风 URL 无效');
+  }
+  if (safeCapeUrl.protocol !== 'https:' ||
+      safeCapeUrl.hostname !== 'textures.minecraft.net' ||
+      !/^\/texture\/[0-9a-f]+$/i.test(safeCapeUrl.pathname) ||
+      safeCapeUrl.search || safeCapeUrl.hash) {
+    throw new Error('披风纹理不是来自 Mojang textures.minecraft.net');
+  }
+
+  const capeResponse = await fetch(safeCapeUrl.href, { mode: 'cors', cache: 'force-cache' });
+  if (!capeResponse.ok) throw new Error('Mojang 披风纹理 HTTP ' + capeResponse.status);
+  const bitmap = await createImageBitmap(await capeResponse.blob());
+  const validSize = bitmap.width >= 64 && bitmap.height >= 32 &&
+    bitmap.width % 32 === 0 && bitmap.height % 32 === 0 &&
+    bitmap.width === bitmap.height * 2;
+  if (!validSize) {
+    bitmap.close?.();
+    throw new Error('Mojang 披风纹理尺寸不符合 64×32 比例');
+  }
+  return bitmap;
+}
+
+async function fetchFallbackCapeBitmap(uuid) {
+  // Skin Render offers a documented CORS-enabled 10×16 front-panel PNG.
+  const url = 'https://skinrender.dev/render/' + encodeURIComponent(uuidDash(uuid)) + '/cape?size=160';
+  const response = await fetch(url, { mode: 'cors', cache: 'no-store' });
+  if (!response.ok) throw new Error('Skin Render 披风图像 HTTP ' + response.status);
+  const front = await createImageBitmap(await response.blob());
+  const canvas = document.createElement('canvas');
+  canvas.width = 64;
+  canvas.height = 32;
+  const context = canvas.getContext('2d');
+  if (!context) {
+    front.close?.();
+    throw new Error('无法创建披风纹理画布');
+  }
+  context.imageSmoothingEnabled = false;
+  context.drawImage(front, 0, 0, front.width, front.height, 1, 1, 10, 16);
+  context.drawImage(front, 0, 0, front.width, front.height, 12, 1, 10, 16);
+  front.close?.();
+  return await createImageBitmap(canvas);
+}
+
 async function getOfficialCapeBitmap(uuid) {
   const key = uuidDash(uuid);
   if (!officialCapeBitmapCache.has(key)) {
     const pending = (async () => {
-      // Skin Render documents permissive CORS on every image endpoint.
-      // /cape returns the profile's actual equipped Mojang cape, front-on.
-      const url = 'https://skinrender.dev/render/' + encodeURIComponent(key) + '/cape?size=160&default=none';
-      const response = await fetch(url, { mode: 'cors', cache: 'no-store' });
-      if (response.status === 404 || response.status === 204) return null;
-      if (!response.ok) throw new Error('官方披风图像接口 HTTP ' + response.status);
-      const bitmap = await createImageBitmap(await response.blob());
-      if (bitmap.width < 10 || bitmap.height < 16) {
-        bitmap.close?.();
-        throw new Error('官方披风图像尺寸不正确');
+      try {
+        return await fetchMojangCapeBitmap(key);
+      } catch (primaryError) {
+        console.warn('Primary Mojang cape lookup failed; trying Skin Render fallback', primaryError);
+        return await fetchFallbackCapeBitmap(key);
       }
-      return bitmap;
-    })().catch(error => {
-      console.warn('Official Mojang cape unavailable', error);
-      return null;
-    });
+    })();
     officialCapeBitmapCache.set(key, pending);
+    pending.catch(() => officialCapeBitmapCache.delete(key));
   }
   return officialCapeBitmapCache.get(key);
 }
@@ -232,29 +319,52 @@ async function attachOfficialCape(model, uuid) {
   const bitmap = await getOfficialCapeBitmap(uuid);
   if (!bitmap) return false;
   const canvas = document.createElement('canvas');
-  canvas.width = 10;
-  canvas.height = 16;
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
   const context = canvas.getContext('2d');
-  if (!context) return false;
-  // The Skin Render cape endpoint returns the front panel only (10x16 ratio).
-  context.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, 10, 16);
+  if (!context) {
+    bitmap.close?.();
+    throw new Error('无法创建官方披风纹理画布');
+  }
+  context.imageSmoothingEnabled = false;
+  context.drawImage(bitmap, 0, 0);
   bitmap.close?.();
+
   const texture = new CanvasTexture(canvas);
-  texture.colorSpace = 'srgb';
-  const geometry = new PlaneGeometry(10 / 16, 16 / 16);
-  const material = new MeshBasicMaterial({ map: texture, transparent: true, side: DoubleSide });
-  const cape = new Mesh(geometry, material);
+  texture.colorSpace = SRGBColorSpace;
+  texture.magFilter = NearestFilter;
+  texture.minFilter = NearestFilter;
+
+  // Reproduce skinview3d's proven 10×16×1 cape box and 64×32 Mojang UV atlas.
+  const geometry = new BoxGeometry(1, 1, 1);
+  setOfficialCapeUvs(geometry);
+  const material = new MeshStandardMaterial({
+    map: texture,
+    side: DoubleSide,
+    transparent: true,
+    alphaTest: 1e-5
+  });
+  const mesh = new Mesh(geometry, material);
+  mesh.scale.set(10 / 16, 16 / 16, 1 / 16);
+  mesh.position.set(0, -8 / 16, 0.5 / 16);
+
+  const cape = new Group();
   cape.name = 'MojangOfficialCape';
-  cape.position.set(0, 1.0, -0.13);
-  cape.rotation.x = 0.08;
+  // AssetViewer's player model is 2 blocks tall (feet at y=0). These offsets
+  // translate skinview3d's pixel-space cape placement into block-space.
+  cape.position.set(0, 26 / 16, -2 / 16);
+  cape.rotation.set((10.8 * Math.PI) / 180, Math.PI, 0);
+  cape.add(mesh);
+
   const playerScene = model.object.children[0];
   if (!playerScene) {
     geometry.dispose();
     material.dispose();
     texture.dispose();
-    return false;
+    throw new Error('找不到玩家模型场景，无法挂载官方披风');
   }
   playerScene.add(cape);
+
   const originalDispose = model.dispose?.bind(model);
   model.dispose = () => {
     playerScene.remove(cape);
@@ -278,9 +388,11 @@ async function applyVisibleCosmetics() {
     return;
   }
   let hasOfficialCape = false;
+  let officialCapeError = '';
   try {
     hasOfficialCape = await attachOfficialCape(model, playerRecord.uuid);
   } catch (error) {
+    officialCapeError = error?.message || String(error);
     console.warn('Official Mojang cape could not be attached', error);
   }
   if (sequence !== renderSequence) {
@@ -296,7 +408,7 @@ async function applyVisibleCosmetics() {
   const failedNames = appearanceItems.filter(item => failedModelReasons.has(String(item.id))).map(item => item.name || item.id);
   $('playerstatus').textContent =
     (selected.length ? '已显示 ' + selected.length + ' 件饰品' : '仅显示玩家基础皮肤') +
-    (hasOfficialCape ? ' · 已加载 Mojang 官方披风' : '') +
+    (hasOfficialCape ? ' · 已加载 Mojang 官方披风' : officialCapeError ? ' · 官方披风读取失败：' + officialCapeError : ' · 未检测到 Mojang 官方披风') +
     ' · 可拖动旋转 / 缩放' +
     (failedNames.length ? ' · ' + failedNames.length + ' 件模型加载失败：' + failedNames.slice(0, 4).join('、') : '');
 
