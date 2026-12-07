@@ -22,32 +22,51 @@ function uuidDash(value) {
   return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
 }
 
-function flatten(value, out = [], seen = new Set()) {
-  if (!value || typeof value !== 'object' || seen.has(value)) return out;
-  seen.add(value);
-  if (Array.isArray(value)) {
-    for (const child of value) flatten(child, out, seen);
-    return out;
-  }
-  const keys = Object.keys(value);
-  if (keys.some(k => /id/i.test(k)) && keys.some(k => /name|type|cosmetic|item/i.test(k))) out.push(value);
-  for (const child of Object.values(value)) flatten(child, out, seen);
-  return out;
-}
-
 function parseAppearance(data) {
   const unique = new Map();
-  for (const item of flatten(data)) {
-    const id = item.id ?? item.cosmeticId ?? item.cosmetic_id ?? '';
-    const name = item.name ?? item.displayName ?? item.display_name ?? item.type ?? item.cosmeticType ?? 'Lunar Cosmetic';
-    if (id !== '' || name !== 'Lunar Cosmetic') {
-      unique.set(String(id) + '|' + String(name), {
-        id: String(id),
-        name: String(name),
-        type: String(item.type ?? item.cosmeticType ?? item.category ?? 'Cosmetic')
-      });
+  const containerPattern = /cosmetics|cosmeticIds|cosmetic_ids/i;
+  const numericId = value => /^\\d+$/.test(String(value == null ? '' : value));
+
+  function add(idValue, record = {}) {
+    if (!numericId(idValue)) return;
+    if (record.equipped === false || record.visible === false || record.active === false) return;
+    const id = String(idValue);
+    const name = record.name || record.displayName || record.display_name ||
+      record.cosmeticName || record.cosmetic_name || ('Lunar Cosmetic #' + id);
+    const type = record.type || record.cosmeticType || record.cosmetic_type ||
+      record.category || record.slot || 'Cosmetic';
+    const previous = unique.get(id);
+    if (!previous || name !== 'Lunar Cosmetic #' + id) {
+      unique.set(id, { id, name: String(name), type: String(type) });
     }
   }
+
+  function walk(value, inCosmetics, seen) {
+    if (!value || typeof value !== 'object' || seen.has(value)) return;
+    seen.add(value);
+    if (Array.isArray(value)) {
+      for (const child of value) {
+        if (inCosmetics && (typeof child === 'number' || typeof child === 'string')) add(child);
+        else walk(child, inCosmetics, seen);
+      }
+      return;
+    }
+    const id = value.id || value.cosmeticId || value.cosmetic_id;
+    if (id !== undefined && (inCosmetics || value.equipped === true || value.name ||
+        value.displayName || value.display_name || value.cosmeticType ||
+        value.cosmetic_type || value.category)) add(id, value);
+
+    for (const [key, child] of Object.entries(value)) {
+      const childIsCosmetics = inCosmetics || containerPattern.test(key);
+      if (childIsCosmetics && numericId(key) &&
+          (child === true || child == null || typeof child === 'object')) {
+        add(key, child && typeof child === 'object' ? child : {});
+      }
+      walk(child, childIsCosmetics, seen);
+    }
+  }
+
+  walk(data, false, new Set());
   return [...unique.values()];
 }
 
@@ -69,7 +88,7 @@ function showItems(items, resolvedIds = new Set()) {
     title.textContent = item.name;
     const meta = document.createElement('small');
     meta.textContent = item.type + ' · ID ' + (item.id || '—') +
-      (resolvedIds.has(item.id) ? ' · 已匹配模型' : ' · 未匹配模型');
+      (resolvedIds.has(String(item.id)) ? ' · 已匹配模型' : ' · 未匹配模型');
     card.append(title, meta);
     $('items').append(card);
   }
@@ -116,9 +135,14 @@ async function renderOutfit(playerName, items) {
   const resolved = candidates
     .map(id => lunarProvider.itemById(id))
     .filter(item => item && item.render === '3d' && item.category !== 'emotes');
-  const resolvedIds = new Set(resolved.map(item => item.id));
-  const missing = candidates.length - resolvedIds.size;
-  showItems(items, resolvedIds);
+  const resolvedIds = new Set(resolved.map(item => String(item.id)));
+  const missing = candidates.filter(id => !resolvedIds.has(String(id))).length;
+  const catalogItems = new Map(resolved.map(item => [String(item.id), item]));
+  const displayItems = items.map(item => {
+    const catalogItem = catalogItems.get(String(item.id));
+    return catalogItem ? { ...item, name: catalogItem.name, type: catalogItem.category } : item;
+  });
+  showItems(displayItems, resolvedIds);
 
   $('playerstatus').textContent = '正在加载玩家模型与 ' + resolved.length + ' 件真实饰品模型…';
   const model = await lunarProvider.dressPlayer(resolved);
