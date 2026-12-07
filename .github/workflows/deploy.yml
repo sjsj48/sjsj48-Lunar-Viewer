@@ -76,3 +76,5 @@ jobs:
 # Refresh Pages with the latest preview build.
 
 # Trigger the latest Pages assembly after the preview source refresh.
+
+# Refresh the combined Pages site after final English copy cleanup.
