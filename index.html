@@ -37,7 +37,7 @@ button,input{font:inherit}button{cursor:pointer;color:inherit}button:disabled{op
 .hero-scroll{position:absolute;z-index:3;bottom:35px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:9px;color:var(--muted2);font:10px MCDisplay,Inter,sans-serif;letter-spacing:.2em;text-decoration:none;opacity:calc(1 - var(--hero-progress)*1.4);transition:opacity .2s}
 .scroll-arrow{width:38px;height:38px;border:1px solid rgba(137,221,221,.3);border-radius:50%;display:grid;place-items:center;color:var(--cyan);font:20px/1 Inter,sans-serif;box-shadow:0 0 26px rgba(106,218,218,.1);animation:arrowFloat 1.8s ease-in-out infinite}
 @keyframes titleGradient{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-@keyframes heroTitleIn{from{opacity:0;transform:translateY(24px) scale(.97);filter:blur(12px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes heroTitleIn{from{opacity:0;filter:blur(12px)}to{opacity:1;filter:blur(0)}}
 @keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 @keyframes ruleIn{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
 @keyframes orbitPulse{0%,100%{opacity:.45;transform:scale(.96)}50%{opacity:.9;transform:scale(1.03)}}
