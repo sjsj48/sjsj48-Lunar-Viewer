@@ -71,4 +71,4 @@ jobs:
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
 
-# Deploy PlayerDB-based Mojang cape resolution and skinview3d-style geometry.
+# Deploy researched Mojang cape profile resolution and skinview3d-style geometry fix.
