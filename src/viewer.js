@@ -4,7 +4,8 @@ import {
   MOUSE,
   PerspectiveCamera,
   Scene,
-  WebGLRenderer
+  WebGLRenderer,
+  Matrix4
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
@@ -24,6 +25,12 @@ export class Viewer {
   last = 0;
   resizeObserver;
   host;
+  walking = false;
+  walkRig = null;
+  walkStartedAt = 0;
+  walkLastTime = 0;
+  capeSwing = 0;
+  capeSwingVelocity = 0;
 
   constructor(host, freeRotate = false) {
     this.host = host;
@@ -104,6 +111,7 @@ export class Viewer {
           model.object.rotation.y += Math.min(time - this.last, 100) * 0.0002;
         }
         model.tick?.(time);
+        if (this.walking) this.updateWalkCycle(time);
       }
       this.last = time;
       this.controls?.update();
@@ -128,6 +136,86 @@ export class Viewer {
     this.controls = controls;
   }
 
+
+  setWalking(enabled) {
+    this.walking = Boolean(enabled);
+    this.walkStartedAt = performance.now();
+    this.walkLastTime = this.walkStartedAt;
+    this.capeSwing = 0;
+    this.capeSwingVelocity = 0;
+    if (!this.walking) this.restoreWalkPose();
+  }
+
+  prepareWalkRig(model) {
+    const wanted = new Set(['left_leg', 'right_leg', 'left_arm', 'right_arm']);
+    const found = new Map();
+    model?.object?.traverse?.((object) => {
+      if (object.isBone && wanted.has(object.name) && !found.has(object.name)) {
+        found.set(object.name, object);
+      }
+    });
+    this.walkRig = {
+      bones: [...found.entries()].map(([name, bone]) => ({
+        name,
+        bone,
+        base: bone.matrix.clone(),
+        delta: new Matrix4(),
+        sign: name === 'left_leg' || name === 'right_arm' ? 1 : -1,
+        amount: name.endsWith('leg') ? 0.42 : 0.25
+      })),
+      cape: model?.officialCape ?? null,
+      capeBase: model?.officialCape ? {
+        x: model.officialCape.rotation.x,
+        y: model.officialCape.rotation.y,
+        z: model.officialCape.rotation.z
+      } : null
+    };
+    this.restoreWalkPose();
+  }
+
+  restoreWalkPose() {
+    if (!this.walkRig) return;
+    for (const item of this.walkRig.bones) {
+      item.bone.matrix.copy(item.base);
+      item.bone.matrixWorldNeedsUpdate = true;
+    }
+    const { cape, capeBase } = this.walkRig;
+    if (cape && capeBase) {
+      cape.rotation.set(capeBase.x, capeBase.y, capeBase.z);
+    }
+    this.capeSwing = 0;
+    this.capeSwingVelocity = 0;
+  }
+
+  updateWalkCycle(time) {
+    const rig = this.walkRig;
+    if (!rig) return;
+    const elapsed = Math.max(0, time - this.walkStartedAt) / 1000;
+    const phase = elapsed * Math.PI * 2 * 1.55;
+    const stride = Math.sin(phase);
+    for (const item of rig.bones) {
+      const amount = stride * item.amount * item.sign;
+      item.bone.matrix.copy(item.base).multiply(item.delta.makeRotationX(amount));
+      item.bone.matrixWorldNeedsUpdate = true;
+    }
+
+    // A small spring response trails the gait, so the cape lags behind the torso
+    // instead of rotating rigidly with each step.
+    if (rig.cape && rig.capeBase) {
+      const dt = Math.min(0.05, Math.max(0, (time - this.walkLastTime) / 1000));
+      const target = Math.sin(phase - 0.45) * 0.095;
+      const acceleration = (target - this.capeSwing) * 34 - this.capeSwingVelocity * 8.5;
+      this.capeSwingVelocity += acceleration * dt;
+      this.capeSwing += this.capeSwingVelocity * dt;
+      rig.cape.rotation.set(
+        rig.capeBase.x + this.capeSwing,
+        rig.capeBase.y,
+        rig.capeBase.z + Math.sin(phase - 0.8) * 0.025
+      );
+    }
+    this.walkLastTime = time;
+  }
+
   setModel(model) {
     const previous = this.model;
     if (previous) {
@@ -136,7 +224,15 @@ export class Viewer {
       previous.dispose?.();
     }
     this.model = model;
-    if (model) this.scene.add(model.object);
+    this.walkRig = null;
+    if (model) {
+      this.scene.add(model.object);
+      this.prepareWalkRig(model);
+      if (this.walking) {
+        this.walkStartedAt = performance.now();
+        this.walkLastTime = this.walkStartedAt;
+      }
+    }
   }
 
   dispose() {
