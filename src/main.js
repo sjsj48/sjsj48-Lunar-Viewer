@@ -13,6 +13,8 @@ let appearanceItems = [];
 let visibleIds = new Set();
 let playerRecord;
 let renderSequence = 0;
+let modelCheckPromise;
+let failedModelReasons = new Map();
 
 // Create the WebGL renderer on first use rather than during module evaluation.
 // Mobile Safari can refuse an early context allocation while the page is still
@@ -170,17 +172,37 @@ async function ensureCatalog() {
 async function resolveWearables(items) {
   await ensureCatalog();
   const candidates = [...new Set(items.map(item => String(item.id)).filter(Boolean))];
-  const resolved = candidates
+  const catalogItems = candidates
     .map(id => lunarProvider.itemById(id))
     .filter(item => item && item.render === '3d' && item.category !== 'emotes');
-  return { resolved, resolvedIds: new Set(resolved.map(item => String(item.id))) };
+  // Probe each model once so CDN/format failures are visible instead of silently disappearing
+  // inside the upstream dressPlayer loader.
+  modelCheckPromise ??= (async () => {
+    const results = await Promise.all(catalogItems.map(async item => {
+      try {
+        const test = await lunarProvider.loadModel(item, { raw: true, slim: false });
+        test.dispose?.();
+        return [String(item.id), null];
+      } catch (error) {
+        return [String(item.id), error?.message || String(error)];
+      }
+    }));
+    failedModelReasons = new Map(results.filter(([, reason]) => reason).map(([id, reason]) => [id, reason]));
+  })();
+  await modelCheckPromise;
+  const resolved = catalogItems.filter(item => !failedModelReasons.has(String(item.id)));
+  return {
+    resolved,
+    resolvedIds: new Set(resolved.map(item => String(item.id))),
+    failedIds: new Set(failedModelReasons.keys())
+  };
 }
 
 async function applyVisibleCosmetics() {
   if (!playerRecord) return;
   const sequence = ++renderSequence;
   $('playerstatus').textContent = '正在更新显示的饰品…';
-  const { resolved, resolvedIds } = await resolveWearables(appearanceItems);
+  const { resolved, resolvedIds, failedIds } = await resolveWearables(appearanceItems);
   const selected = resolved.filter(item => visibleIds.has(String(item.id)));
   const model = await lunarProvider.dressPlayer(selected);
   if (sequence !== renderSequence) {
@@ -193,9 +215,12 @@ async function applyVisibleCosmetics() {
   $('viewtag').textContent = '3D 模型已加载';
   $('export').disabled = false;
   $('exportgif').disabled = false;
+  const failedNames = appearanceItems.filter(item => failedModelReasons.has(String(item.id))).map(item => item.name || item.id);
   $('playerstatus').textContent =
-    (selected.length ? '已显示 ' + selected.length + ' 件饰品' : '仅显示玩家皮肤') +
-    ' · 可拖动旋转 / 缩放';
+    (selected.length ? '已显示 ' + selected.length + ' 件饰品' : '仅显示玩家基础皮肤') +
+    ' · 可拖动旋转 / 缩放' +
+    (failedNames.length ? ' · ' + failedNames.length + ' 件模型加载失败：' + failedNames.slice(0, 4).join('、') : '');
+
 }
 
 async function renderOutfit(player, items) {
@@ -204,7 +229,7 @@ async function renderOutfit(player, items) {
   skinName.value = player.uuid;
   playerRecord = player;
   appearanceItems = items;
-  const { resolved, resolvedIds } = await resolveWearables(items);
+  const { resolved, resolvedIds, failedIds } = await resolveWearables(items);
   const catalogItems = new Map(resolved.map(item => [String(item.id), item]));
   const displayItems = items.map(item => {
     const catalogItem = catalogItems.get(String(item.id));
@@ -214,7 +239,7 @@ async function renderOutfit(player, items) {
   showItems(displayItems, resolvedIds);
   $('allOn').disabled = resolved.length === 0;
   $('allOff').disabled = false;
-  $('playerstatus').textContent = '正在加载玩家皮肤与 ' + resolved.length + ' 件可用饰品…';
+  $('playerstatus').textContent = '正在检测 ' + resolved.length + ' 件可用饰品模型…';
   await applyVisibleCosmetics();
 }
 
