@@ -149,7 +149,9 @@ export class Viewer {
   prepareWalkRig(model) {
     const wanted = new Set(['left_leg', 'right_leg', 'left_arm', 'right_arm']);
     const found = new Map();
+    let bodyRoot = null;
     model?.object?.traverse?.((object) => {
+      if (object.isSkinnedMesh && !bodyRoot) bodyRoot = object.parent;
       if (object.isBone && wanted.has(object.name) && !found.has(object.name)) {
         found.set(object.name, object);
       }
@@ -163,6 +165,8 @@ export class Viewer {
         sign: name === 'left_leg' || name === 'right_arm' ? 1 : -1,
         amount: name.endsWith('leg') ? 0.42 : 0.25
       })),
+      bodyRoot,
+      bodyRootY: bodyRoot?.position.y ?? 0,
       cape: model?.officialCape ?? null,
       capeBase: model?.officialCape ? {
         x: model.officialCape.rotation.x,
@@ -179,7 +183,8 @@ export class Viewer {
       item.bone.matrix.copy(item.base);
       item.bone.matrixWorldNeedsUpdate = true;
     }
-    const { cape, capeBase } = this.walkRig;
+    const { cape, capeBase, bodyRoot, bodyRootY } = this.walkRig;
+    if (bodyRoot) bodyRoot.position.y = bodyRootY;
     if (cape && capeBase) {
       cape.rotation.set(capeBase.x, capeBase.y, capeBase.z);
     }
@@ -193,6 +198,7 @@ export class Viewer {
     const elapsed = Math.max(0, time - this.walkStartedAt) / 1000;
     const phase = elapsed * Math.PI * 2 * 1.55;
     const stride = Math.sin(phase);
+    if (rig.bodyRoot) rig.bodyRoot.position.y = rig.bodyRootY + Math.abs(Math.sin(phase * 2)) * 0.012;
     for (const item of rig.bones) {
       const amount = stride * item.amount * item.sign;
       item.bone.matrix.copy(item.base).multiply(item.delta.makeRotationX(amount));
