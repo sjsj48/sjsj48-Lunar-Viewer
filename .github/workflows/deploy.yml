@@ -71,4 +71,4 @@ jobs:
         with:
           artifact_name: lunar-pages-${{ github.run_id }}-${{ github.run_attempt }}
 
-# Publish Minecraft AE Latin font, smooth hero docking, and dual Lunar marquee ribbons.
+# Publish corrected hero docking and dual marquee animation with Minecraft AE Latin font.
