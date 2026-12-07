@@ -319,15 +319,16 @@ async function attachOfficialCape(model, uuid) {
   const bitmap = await getOfficialCapeBitmap(uuid);
   if (!bitmap) return false;
   const canvas = document.createElement('canvas');
-  canvas.width = bitmap.width;
-  canvas.height = bitmap.height;
+  // Normalize all supported Mojang cape atlases to skinview3d's standard 64×32 UV layout.
+  canvas.width = 64;
+  canvas.height = 32;
   const context = canvas.getContext('2d');
   if (!context) {
     bitmap.close?.();
     throw new Error('无法创建官方披风纹理画布');
   }
   context.imageSmoothingEnabled = false;
-  context.drawImage(bitmap, 0, 0);
+  context.drawImage(bitmap, 0, 0, 64, 32);
   bitmap.close?.();
 
   const texture = new CanvasTexture(canvas);
@@ -352,7 +353,7 @@ async function attachOfficialCape(model, uuid) {
   cape.name = 'MojangOfficialCape';
   // AssetViewer's player model is 2 blocks tall (feet at y=0). These offsets
   // translate skinview3d's pixel-space cape placement into block-space.
-  cape.position.set(0, 26 / 16, -2 / 16);
+  cape.position.set(0, 32 / 16, -2 / 16);
   cape.rotation.set((10.8 * Math.PI) / 180, Math.PI, 0);
   cape.add(mesh);
 
