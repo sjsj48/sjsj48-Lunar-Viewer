@@ -51,7 +51,7 @@ function parseAppearance(data) {
       }
       return;
     }
-    const id = value.id || value.cosmeticId || value.cosmetic_id;
+    const id = value.id ?? value.cosmeticId ?? value.cosmetic_id;
     if (id != null && (inCosmetics || value.equipped === true || value.name ||
         value.displayName || value.display_name || value.cosmeticType ||
         value.cosmetic_type || value.category)) add(id, value);
