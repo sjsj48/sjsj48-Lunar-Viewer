@@ -71,4 +71,4 @@ jobs:
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
 
-# Deploy official Mojang cape-only preset update.
+# Deploy official Mojang cape texture and placement fix.
