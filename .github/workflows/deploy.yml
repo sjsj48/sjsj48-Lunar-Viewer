@@ -74,3 +74,5 @@ jobs:
 # Publish corrected hero docking and dual marquee animation with Minecraft AE Latin font.
 
 # Refresh Pages with the latest preview build.
+
+# Trigger the latest Pages assembly after the preview source refresh.
