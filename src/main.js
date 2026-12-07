@@ -124,10 +124,11 @@ async function ensureCatalog() {
   await catalogReady;
 }
 
-async function renderOutfit(playerName, items) {
+async function renderOutfit(player, items) {
   if (!viewer) throw new Error('3D 渲染器不可用');
   await ensureCatalog();
-  skinName.value = playerName;
+  // Use the resolved UUID, not a possibly stale or changed username, for the exact skin.
+  skinName.value = player.uuid;
 
   // The Lunar catalog owns the canonical cosmetic category and render metadata.
   // Do not infer model slots from the Appearance API's generic "type" field.
@@ -186,7 +187,7 @@ $('lookup').addEventListener('submit', async (event) => {
     const appearance = await response.json();
     const items = parseAppearance(appearance);
     $('apiStatus').textContent = '已获取 ' + items.length + ' 条装备记录，正在加载 CDN 模型目录…';
-    await renderOutfit(player.name, items);
+    await renderOutfit(player, items);
     $('apiStatus').textContent = 'Lunar 外观数据与 3D 试穿渲染已完成。';
   } catch (error) {
     console.error(error);
