@@ -38,12 +38,15 @@ let viewer;
 try{viewer=new SkinViewer({canvas,width:480,height:370,skin:null});viewer.controls.enableRotate=true;viewer.controls.enableZoom=true;viewer.controls.enablePan=false;viewer.animation=null;}catch(e){console.warn(e)}
 function uuidDash(u){const h=u.replace(/-/g,'');if(!/^[0-9a-f]{32}$/i.test(h))return u;return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);}
 function flatten(obj,out=[],seen=new Set()){if(!obj||typeof obj!=='object'||seen.has(obj))return out;seen.add(obj);if(Array.isArray(obj)){for(const v of obj)flatten(v,out,seen);return out;}const keys=Object.keys(obj);if(keys.some(k=>/id/i.test(k))&&(keys.some(k=>/name|type|cosmetic|item/i.test(k))))out.push(obj);for(const v of Object.values(obj))flatten(v,out,seen);return out}
-function showItems(data){const raw=flatten(data);const unique=new Map();for(const x of raw){const id=x.id??x.cosmeticId??x.cosmetic_id??'';const name=x.name??x.displayName??x.display_name??x.type??x.cosmeticType??'Lunar Cosmetic';if(id!==''||name!=='Lunar Cosmetic')unique.set(String(id)+'|'+String(name),{id,name,type:x.type??x.cosmeticType??x.category??'Cosmetic'});}
+function showItems(data,playerName=""){const raw=flatten(data);const unique=new Map();for(const x of raw){const id=x.id??x.cosmeticId??x.cosmetic_id??'';const name=x.name??x.displayName??x.display_name??x.type??x.cosmeticType??'Lunar Cosmetic';if(id!==''||name!=='Lunar Cosmetic')unique.set(String(id)+'|'+String(name),{id,name,type:x.type??x.cosmeticType??x.category??'Cosmetic'});}
 const arr=[...unique.values()];$('count').textContent=arr.length+' ITEMS';$('items').innerHTML='';
 const slots=new Map();const supported=new Set(['hat','mask','bandanna','glasses','dragon_wings','cloak','pet','companion','suits','backpack','bodywear','shoes','neckwear','auras','belts','shields','wristwear','sword','shovel','hand','items']);
 for(const x of arr){const slot=String(x.type||'').toLowerCase();if(supported.has(slot)&&x.id!=='')slots.set(slot,String(x.id));}
 const outfit=[...slots].map(([cat,id])=>cat+':'+id).join(',');
-$('advancedViewer').href='https://assetviewer.prometheusreengineer.ing/#/lunar/outfit'+(outfit?'?o='+encodeURIComponent(outfit):'');if(!arr.length){$('items').innerHTML='<div class="empty" style="grid-column:1/-1">API 已返回数据，但暂未识别到饰品条目。可查看原始响应结构以适配解析器。</div>';return}
+const workbench='https://assetviewer.prometheusreengineer.ing/#/lunar/outfit'+(outfit?'?o='+encodeURIComponent(outfit):'');
+$('advancedViewer').href=workbench;
+$('advancedViewer').querySelector('b').textContent=outfit?'打开 3D 工作台 · 已预选 '+slots.size+' 类饰品 ↗':'打开 Lunar 3D 工作台 ↗';
+$('advancedViewer').querySelector('small').textContent=outfit?'已把可穿戴饰品组合写入链接。打开后，在工作台侧栏的 Player name 输入框填入 '+(playerName||'玩家名')+'，即可加载同一皮肤并查看已预选饰品。':'暂未识别可穿戴 3D 饰品；打开工作台后可搜索并试穿 CDN 中的模型。if(!arr.length){$('items').innerHTML='<div class="empty" style="grid-column:1/-1">API 已返回数据，但暂未识别到饰品条目。可查看原始响应结构以适配解析器。</div>';return}
 for(const x of arr){const d=document.createElement('div');d.className='cosmetic';const b=document.createElement('b');b.textContent=x.name;const s=document.createElement('small');s.textContent=x.type+' · ID '+(x.id||'—');d.append(b,s);$('items').append(d)}}
 async function resolvePlayer(input){
  const clean=input.trim();
@@ -84,7 +87,7 @@ try{
  try{
   const res=await fetch('https://api.lunarclientprod.com/v1/user/'+p.uuid+'/appearance',{headers:{'Accept':'application/json'}});
   if(!res.ok)throw Error('HTTP '+res.status);
-  const data=await res.json();showItems(data);
+  const data=await res.json();showItems(data,p.name);
   $('apiStatus').textContent='Lunar 外观数据已获取；饰品模型挂载仍待适配。';
  }catch(apiErr){
   $('apiStatus').textContent='玩家与皮肤查询'+(skinOk?'成功':'已识别')+'；Lunar 外观接口读取失败：'+apiErr.message+'。这不影响玩家身份与皮肤结果。';
