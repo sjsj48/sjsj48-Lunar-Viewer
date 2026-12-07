@@ -42,10 +42,19 @@ export class Viewer {
       failIfMajorPerformanceCaveat: false,
       preserveDrawingBuffer: false
     };
-    const context = canvas.getContext('webgl2', contextAttributes);
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    contextAttributes.powerPreference = isMobile ? 'low-power' : 'high-performance';
+    let context = canvas.getContext('webgl2', contextAttributes);
+    // Retry with conservative defaults in case a desktop driver rejects optional attributes.
+    if (!context) {
+      context = canvas.getContext('webgl2', {
+        alpha: true, antialias: false, depth: true, stencil: false,
+        failIfMajorPerformanceCaveat: false
+      });
+    }
     if (!context) {
       throw new Error(
-        '当前浏览器没有提供可用的 WebGL2 图形上下文。请使用最新版 Safari/Chrome，关闭省电或内容限制后重试；若仍失败，请检查系统是否禁用了网页图形加速。'
+        '无法创建 WebGL2 图形上下文。请在桌面 Chrome/Edge 开启“使用图形加速（如果可用）”并重启浏览器，更新显卡驱动；关闭远程桌面/虚拟机后再试。可访问 https://webglreport.com 检查 WebGL 2 是否可用。'
       );
     }
 
