@@ -163,7 +163,7 @@ export class Viewer {
         base: bone.matrix.clone(),
         delta: new Matrix4(),
         sign: name === 'left_leg' || name === 'right_arm' ? 1 : -1,
-        amount: name.endsWith('leg') ? 0.42 : 0.25
+        amount: name.endsWith('leg') ? 0.34 : 0.19
       })),
       bodyRoot,
       bodyRootY: bodyRoot?.position.y ?? 0,
@@ -184,7 +184,6 @@ export class Viewer {
       item.bone.matrixWorldNeedsUpdate = true;
     }
     const { cape, capeBase, bodyRoot, bodyRootY } = this.walkRig;
-    if (bodyRoot) bodyRoot.position.y = bodyRootY;
     if (cape && capeBase) {
       cape.rotation.set(capeBase.x, capeBase.y, capeBase.z);
     }
@@ -198,7 +197,6 @@ export class Viewer {
     const elapsed = Math.max(0, time - this.walkStartedAt) / 1000;
     const phase = elapsed * Math.PI * 2 * 1.55;
     const stride = Math.sin(phase);
-    if (rig.bodyRoot) rig.bodyRoot.position.y = rig.bodyRootY + Math.abs(Math.sin(phase * 2)) * 0.012;
     for (const item of rig.bones) {
       const amount = stride * item.amount * item.sign;
       item.bone.matrix.copy(item.base).multiply(item.delta.makeRotationX(amount));
@@ -209,15 +207,13 @@ export class Viewer {
     // instead of rotating rigidly with each step.
     if (rig.cape && rig.capeBase) {
       const dt = Math.min(0.05, Math.max(0, (time - this.walkLastTime) / 1000));
-      const target = Math.sin(phase - 0.45) * 0.095;
-      const acceleration = (target - this.capeSwing) * 34 - this.capeSwingVelocity * 8.5;
+      const target = Math.sin(phase - 0.55) * 0.16;
+      const acceleration = (target - this.capeSwing) * 24 - this.capeSwingVelocity * 7.5;
       this.capeSwingVelocity += acceleration * dt;
       this.capeSwing += this.capeSwingVelocity * dt;
-      rig.cape.rotation.set(
-        rig.capeBase.x + this.capeSwing,
-        rig.capeBase.y,
-        rig.capeBase.z + Math.sin(phase - 0.8) * 0.025
-      );
+      // Cape motion is restricted to the shoulder's horizontal axis (pitch):
+      // it swings front-to-back with inertia, without rolling left or right.
+      rig.cape.rotation.set(rig.capeBase.x + this.capeSwing, rig.capeBase.y, rig.capeBase.z);
     }
     this.walkLastTime = time;
   }
