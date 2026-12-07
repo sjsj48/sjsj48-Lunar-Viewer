@@ -6,6 +6,7 @@ const $ = (id) => document.getElementById(id);
 const previewHost = document.querySelector('.preview');
 let viewer;
 let catalogReady;
+let currentModel;
 try {
   viewer = new Viewer(previewHost, false);
   viewer.autoRotate = true;
@@ -13,12 +14,6 @@ try {
   console.error('Three.js viewer initialization failed', error);
   $('playerstatus').textContent = '3D 渲染器初始化失败：' + error.message;
 }
-
-const supportedSlots = new Set([
-  'hat','mask','bandanna','glasses','dragon_wings','cloak','pet','companion',
-  'suits','backpack','bodywear','shoes','neckwear','auras','belts','shields',
-  'wristwear','sword','shovel','hand','items'
-]);
 
 function uuidDash(value) {
   const h = value.replace(/-/g, '');
@@ -46,21 +41,16 @@ function parseAppearance(data) {
     const name = item.name ?? item.displayName ?? item.display_name ?? item.type ?? item.cosmeticType ?? 'Lunar Cosmetic';
     if (id !== '' || name !== 'Lunar Cosmetic') {
       unique.set(String(id) + '|' + String(name), {
-        id: String(id), name: String(name),
+        id: String(id),
+        name: String(name),
         type: String(item.type ?? item.cosmeticType ?? item.category ?? 'Cosmetic')
       });
     }
   }
-  const items = [...unique.values()];
-  const slots = new Map();
-  for (const item of items) {
-    const slot = item.type.toLowerCase();
-    if (supportedSlots.has(slot) && item.id) slots.set(slot, item.id);
-  }
-  return { items, slots };
+  return [...unique.values()];
 }
 
-function showItems(items) {
+function showItems(items, resolvedIds = new Set()) {
   $('count').textContent = items.length + ' ITEMS';
   $('items').replaceChildren();
   if (!items.length) {
@@ -77,7 +67,8 @@ function showItems(items) {
     const title = document.createElement('b');
     title.textContent = item.name;
     const meta = document.createElement('small');
-    meta.textContent = item.type + ' · ID ' + (item.id || '—');
+    meta.textContent = item.type + ' · ID ' + (item.id || '—') +
+      (resolvedIds.has(item.id) ? ' · 已匹配模型' : ' · 未匹配模型');
     card.append(title, meta);
     $('items').append(card);
   }
@@ -113,22 +104,31 @@ async function ensureCatalog() {
   await catalogReady;
 }
 
-async function renderOutfit(playerName, slots) {
+async function renderOutfit(playerName, items) {
   if (!viewer) throw new Error('3D 渲染器不可用');
   await ensureCatalog();
   skinName.value = playerName;
-  const resolved = [...slots.values()]
+
+  // The Lunar catalog owns the canonical cosmetic category and render metadata.
+  // Do not infer model slots from the Appearance API's generic "type" field.
+  const candidates = [...new Set(items.map(item => item.id).filter(Boolean))];
+  const resolved = candidates
     .map(id => lunarProvider.itemById(id))
-    .filter(Boolean);
-  const missing = slots.size - resolved.length;
+    .filter(item => item && item.render === '3d' && item.category !== 'emotes');
+  const resolvedIds = new Set(resolved.map(item => item.id));
+  const missing = candidates.length - resolvedIds.size;
+  showItems(items, resolvedIds);
+
   $('playerstatus').textContent = '正在加载玩家模型与 ' + resolved.length + ' 件真实饰品模型…';
   const model = await lunarProvider.dressPlayer(resolved);
   viewer.setModel(model);
+  currentModel = model;
   $('placeholder').hidden = true;
   $('viewtag').textContent = '3D 模型已加载';
+  $('export').disabled = false;
   $('playerstatus').textContent =
     '真实 Lunar 3D 模型已加载 · 拖动旋转 / 滚轮缩放' +
-    (missing ? ' · ' + missing + ' 件饰品暂未匹配到 CDN 模型' : '');
+    (missing ? ' · ' + missing + ' 条记录未匹配到可穿戴 3D 模型' : '');
 }
 
 $('lookup').addEventListener('submit', async (event) => {
@@ -141,6 +141,7 @@ $('lookup').addEventListener('submit', async (event) => {
   $('apiStatus').textContent = '正在请求 Lunar Appearance API…';
   $('placeholder').hidden = false;
   $('placeholder').textContent = '正在加载玩家数据…';
+  $('export').disabled = true;
   $('items').replaceChildren();
   $('count').textContent = '…';
 
@@ -158,17 +159,17 @@ $('lookup').addEventListener('submit', async (event) => {
     );
     if (!response.ok) throw new Error('Lunar Appearance HTTP ' + response.status);
     const appearance = await response.json();
-    const parsed = parseAppearance(appearance);
-    showItems(parsed.items);
-    $('apiStatus').textContent = '已获取 ' + parsed.items.length + ' 条装备记录，正在加载真实模型…';
-    await renderOutfit(player.name, parsed.slots);
-    $('apiStatus').textContent = 'Lunar 外观数据已获取，真实 3D 试穿渲染完成。';
+    const items = parseAppearance(appearance);
+    $('apiStatus').textContent = '已获取 ' + items.length + ' 条装备记录，正在加载 CDN 模型目录…';
+    await renderOutfit(player.name, items);
+    $('apiStatus').textContent = 'Lunar 外观数据与 3D 试穿渲染已完成。';
   } catch (error) {
     console.error(error);
     $('apiStatus').textContent = '查询或渲染失败：' + error.message;
     $('playerstatus').textContent = '本次预览未能完成';
     $('placeholder').hidden = false;
     $('placeholder').textContent = '加载失败：' + error.message;
+    $('export').disabled = true;
     if (!$('items').children.length) {
       const empty = document.createElement('div');
       empty.className = 'empty';
@@ -179,6 +180,30 @@ $('lookup').addEventListener('submit', async (event) => {
   } finally {
     $('go').disabled = false;
     $('go').textContent = '查询玩家 ↗';
+  }
+});
+
+$('export').addEventListener('click', () => {
+  const canvas = previewHost.querySelector('canvas');
+  if (!canvas || !currentModel || !viewer) return;
+  try {
+    // Render synchronously before capturing the WebGL canvas.
+    viewer.renderer.render(viewer.scene, viewer.camera);
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        $('playerstatus').textContent = 'PNG 导出失败：浏览器没有返回图像数据。';
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'lunar-' + ($('pname').textContent || 'player') + '.png';
+      link.click();
+      URL.revokeObjectURL(url);
+    }, 'image/png');
+  } catch (error) {
+    console.error(error);
+    $('playerstatus').textContent = 'PNG 导出失败：' + error.message;
   }
 });
 
