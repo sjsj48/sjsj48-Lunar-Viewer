@@ -71,4 +71,4 @@ jobs:
         with:
           artifact_name: lunar-pages-${{ github.run_id }}-${{ github.run_attempt }}
 
-# Publish the refined crescent hero, unified pixel typography, and spring-toggle controls.
+# Publish Minecraft AE Latin font, smooth hero docking, and dual Lunar marquee ribbons.
