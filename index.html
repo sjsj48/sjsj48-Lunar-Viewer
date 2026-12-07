@@ -13,7 +13,7 @@ h1{font-size:clamp(30px,5vw,48px);line-height:1.1;margin:0 0 12px;letter-spacing
 .preview{height:370px;display:grid;place-items:center;position:relative;background:radial-gradient(ellipse at center,#263653 0,#131e32 48%,#0e1727 78%)}#skin_container{width:100%;height:100%;display:block}.empty{color:#8293ae;text-align:center;padding:30px}.empty .symbol{font-size:42px;margin-bottom:8px}.status{padding:12px 18px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
 .profile{display:flex;align-items:center;gap:12px;padding:16px 19px}.avatar{width:42px;height:42px;border-radius:11px;background:#24334e;image-rendering:pixelated}.profile strong{display:block}.profile small{color:var(--muted)}
 .cosmetics{padding:16px 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-height:410px;overflow:auto}.cosmetic{border:1px solid #263650;background:#111c2e;border-radius:12px;padding:12px;min-width:0}.cosmetic b{font-size:13px;display:block;overflow-wrap:anywhere}.cosmetic small{color:var(--muted);font-size:11px}.cosmetic .id{color:#7dd3fc;font-variant-numeric:tabular-nums}
-.notice{margin-top:18px;padding:14px 16px;border:1px solid #594b79;background:#201b35;border-radius:14px;color:#c9c2df;font-size:12px}.notice b{color:#e9ddff}.footer{margin-top:24px;color:#667995;font-size:11px;text-align:center}
+.advanced{display:block;margin:16px 0 0;padding:15px 17px;border:1px solid #397184;border-radius:14px;background:linear-gradient(110deg,#12283a,#211d3c);color:#eaf6ff;text-decoration:none}.advanced b{display:block;color:#83e8f6;margin-bottom:3px}.advanced small{color:#a9b8d0}.notice{margin-top:18px;padding:14px 16px;border:1px solid #594b79;background:#201b35;border-radius:14px;color:#c9c2df;font-size:12px}.notice b{color:#e9ddff}.footer{margin-top:24px;color:#667995;font-size:11px;text-align:center}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.preview{height:330px}.wrap{padding:24px 14px 45px}.search button{padding:0 14px}.cosmetics{max-height:360px}}
 </style>
 </head>
@@ -27,7 +27,7 @@ h1{font-size:clamp(30px,5vw,48px);line-height:1.1;margin:0 0 12px;letter-spacing
 <section class="panel"><div class="panel-head"><b>3D PLAYER PREVIEW</b><span class="tag" id="viewtag">等待查询</span></div><div class="preview"><canvas id="skin_container"></canvas><div class="empty" id="placeholder"><div class="symbol">◇</div>输入玩家 ID 开始预览</div></div><div class="status" id="playerstatus">拖动旋转 · 滚轮缩放（加载成功后）</div></section>
 <section class="panel"><div class="panel-head"><b>LUNAR EQUIPPED COSMETICS</b><span class="tag" id="count">0 ITEMS</span></div><div class="profile" id="profile" hidden><img class="avatar" id="head" alt=""><div><strong id="pname"></strong><small id="puuid"></small></div></div><div class="cosmetics" id="items"><div class="empty" style="grid-column:1/-1">饰品数据将在查询后显示</div></div><div class="status" id="apiStatus">尚未连接 Lunar Appearance API</div></section>
 </div>
-<div class="notice"><b>关于 3D 饰品模型：</b>目前先自动读取玩家外观与装备数据，并加载皮肤 3D 预览。Lunar 各类饰品的模型文件、骨骼挂点和材质需要从实际 API 响应中确认；若接口未公开模型资源或浏览器跨域拦截，页面会明确提示，不会用普通披风假装成 Lunar 饰品。</div>
+<a class="advanced" id="advancedViewer" href="https://assetviewer.prometheusreengineer.ing/#/lunar/outfit" target="_blank" rel="noopener"><b>打开完整 Lunar 3D 试穿工作台 ↗</b><small>可浏览 Lunar CDN 饰品模型、选择多个饰品并穿到玩家皮肤上。此为独立开源项目，首次打开需要在侧栏输入玩家名并选择饰品。</small></a><div class="notice"><b>原生渲染开发进度：</b>已确认 Lunar 的公开素材 CDN 使用内容哈希索引，主要模型包含 Bedrock .geo.json / .anim.json + 纹理，也存在 2D 翅膀、披风和旧版 OBJ。下一步会按这些真实格式实现本网页自己的饰品挂载，而不是伪造模型。</div>
 <div class="footer">Unofficial community project · Not affiliated with Lunar Client or Mojang</div>
 </main>
 <script type="module">
@@ -39,7 +39,11 @@ try{viewer=new SkinViewer({canvas,width:480,height:370,skin:null});viewer.contro
 function uuidDash(u){const h=u.replace(/-/g,'');if(!/^[0-9a-f]{32}$/i.test(h))return u;return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);}
 function flatten(obj,out=[],seen=new Set()){if(!obj||typeof obj!=='object'||seen.has(obj))return out;seen.add(obj);if(Array.isArray(obj)){for(const v of obj)flatten(v,out,seen);return out;}const keys=Object.keys(obj);if(keys.some(k=>/id/i.test(k))&&(keys.some(k=>/name|type|cosmetic|item/i.test(k))))out.push(obj);for(const v of Object.values(obj))flatten(v,out,seen);return out}
 function showItems(data){const raw=flatten(data);const unique=new Map();for(const x of raw){const id=x.id??x.cosmeticId??x.cosmetic_id??'';const name=x.name??x.displayName??x.display_name??x.type??x.cosmeticType??'Lunar Cosmetic';if(id!==''||name!=='Lunar Cosmetic')unique.set(String(id)+'|'+String(name),{id,name,type:x.type??x.cosmeticType??x.category??'Cosmetic'});}
-const arr=[...unique.values()];$('count').textContent=arr.length+' ITEMS';$('items').innerHTML='';if(!arr.length){$('items').innerHTML='<div class="empty" style="grid-column:1/-1">API 已返回数据，但暂未识别到饰品条目。可查看原始响应结构以适配解析器。</div>';return}
+const arr=[...unique.values()];$('count').textContent=arr.length+' ITEMS';$('items').innerHTML='';
+const slots=new Map();const supported=new Set(['hat','mask','bandanna','glasses','dragon_wings','cloak','pet','companion','suits','backpack','bodywear','shoes','neckwear','auras','belts','shields','wristwear','sword','shovel','hand','items']);
+for(const x of arr){const slot=String(x.type||'').toLowerCase();if(supported.has(slot)&&x.id!=='')slots.set(slot,String(x.id));}
+const outfit=[...slots].map(([cat,id])=>cat+':'+id).join(',');
+$('advancedViewer').href='https://assetviewer.prometheusreengineer.ing/#/lunar/outfit'+(outfit?'?o='+encodeURIComponent(outfit):'');if(!arr.length){$('items').innerHTML='<div class="empty" style="grid-column:1/-1">API 已返回数据，但暂未识别到饰品条目。可查看原始响应结构以适配解析器。</div>';return}
 for(const x of arr){const d=document.createElement('div');d.className='cosmetic';const b=document.createElement('b');b.textContent=x.name;const s=document.createElement('small');s.textContent=x.type+' · ID '+(x.id||'—');d.append(b,s);$('items').append(d)}}
 async function resolvePlayer(input){
  const clean=input.trim();
