@@ -581,12 +581,16 @@ $('exportgif').addEventListener('click', async () => {
   const button = $('exportgif');
   const oldText = button.textContent;
   const oldRotate = viewer.autoRotate;
+  const oldWalking = viewer.walking;
+  const walkCaptureStart = performance.now();
   const startRotation = currentModel.object.rotation.y;
   let workerUrl = null;
   button.disabled = true;
   button.textContent = '录制中…';
   viewer.autoRotate = false;
-  $('playerstatus').textContent = '正在生成 GIF（约 4 秒循环）…';
+  // Pause the live walk loop while the export drives deterministic animation frames.
+  if (oldWalking) viewer.walking = false;
+  $('playerstatus').textContent = oldWalking ? '正在生成行走动作 GIF（约 4 秒循环）…' : '正在生成 GIF（约 4 秒循环）…';
   try {
     const workerResponse = await fetch('https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js');
     if (!workerResponse.ok) throw new Error('GIF 编码工作线程下载失败（HTTP ' + workerResponse.status + '）');
@@ -608,6 +612,7 @@ $('exportgif').addEventListener('click', async () => {
     gif.options.height = height;
     for (let i = 0; i < frames; i++) {
       currentModel.object.rotation.y = startRotation + (Math.PI * 2 * i / frames);
+      if (oldWalking) viewer.updateWalkCycle(walkCaptureStart + i * 100);
       viewer.renderer.render(viewer.scene, viewer.camera);
       gif.addFrame(canvas, { copy: true, delay: 100 });
       await new Promise(resolve => setTimeout(resolve, 25));
@@ -622,7 +627,7 @@ $('exportgif').addEventListener('click', async () => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'lunar-' + ($('pname').textContent || 'player') + '.gif';
+    link.download = 'lunar-' + ($('pname').textContent || 'player') + (oldWalking ? '-walk' : '') + '.gif';
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 3000);
     $('playerstatus').textContent = 'GIF 已生成并开始下载。';
@@ -632,6 +637,7 @@ $('exportgif').addEventListener('click', async () => {
   } finally {
     if (workerUrl) URL.revokeObjectURL(workerUrl);
     if (currentModel) currentModel.object.rotation.y = startRotation;
+    if (oldWalking) viewer.setWalking(true);
     viewer.autoRotate = oldRotate;
     button.disabled = false;
     button.textContent = oldText;
