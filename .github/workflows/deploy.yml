@@ -78,3 +78,5 @@ jobs:
 # Trigger the latest Pages assembly after the preview source refresh.
 
 # Refresh the combined Pages site after final English copy cleanup.
+
+# Rebuild Pages after the latest hero docking fix.
