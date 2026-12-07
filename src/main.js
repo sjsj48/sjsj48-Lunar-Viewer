@@ -423,6 +423,8 @@ async function applyVisibleCosmetics() {
   $('viewtag').textContent = '3D 模型已加载';
   $('export').disabled = false;
   $('exportgif').disabled = false;
+  $('walking').disabled = false;
+  if ($('walking').checked) viewer.setWalking(true);
   const failedNames = appearanceItems.filter(item => failedModelReasons.has(String(item.id))).map(item => item.name || item.id);
   $('playerstatus').textContent =
     (selected.length ? '已显示 ' + selected.length + ' 件饰品' : '仅显示玩家基础皮肤') +
@@ -464,6 +466,9 @@ $('lookup').addEventListener('submit', async (event) => {
   $('placeholder').textContent = '正在加载玩家数据…';
   $('export').disabled = true;
   $('exportgif').disabled = true;
+  $('walking').checked = false;
+  $('walking').disabled = true;
+  if (viewer) viewer.setWalking(false);
   playerRecord = undefined;
   appearanceItems = [];
   visibleIds.clear();
@@ -634,6 +639,23 @@ $('exportgif').addEventListener('click', async () => {
 
 $('autorotate').addEventListener('change', (event) => {
   if (viewer) viewer.autoRotate = event.target.checked;
+});
+$('walking').addEventListener('change', (event) => {
+  const enabled = event.target.checked;
+  if (!viewer || !currentModel) {
+    event.target.checked = false;
+    return;
+  }
+  const boneCount = viewer.walkRig?.bones?.length ?? 0;
+  if (enabled && boneCount < 4) {
+    event.target.checked = false;
+    $('playerstatus').textContent = '当前模型没有完整玩家骨骼，无法播放步行动画。';
+    return;
+  }
+  viewer.setWalking(enabled);
+  $('playerstatus').textContent = enabled
+    ? '行走展示已开启 · 摆臂、步态与披风弹性摆动'
+    : '行走展示已关闭 · 已恢复站立姿势';
 });
 $('allOn').addEventListener('click', () => {
   visibleIds = new Set(appearanceItems.map(item => String(item.id)));
