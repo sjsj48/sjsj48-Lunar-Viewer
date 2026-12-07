@@ -71,4 +71,4 @@ jobs:
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
 
-# Deploy Lunar hero redesign, unified Minecraft display font, proximity lighting, and adaptive theme switch.
+# Deploy MC hero docking, randomized title reveal, and scroll-reactive marquee polish.
