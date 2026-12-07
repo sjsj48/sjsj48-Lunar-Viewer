@@ -70,3 +70,5 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+
+# Trigger a fresh deployment with the latest mobile renderer initialization fix.
