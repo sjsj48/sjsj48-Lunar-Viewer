@@ -71,4 +71,4 @@ jobs:
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
 
-# Deploy Lunar Glass UI, walking animation, cape spring motion, and walking GIF capture.
+# Deploy Minecraft pixel font, intro decode screen, theme toggle, and natural gait update.
