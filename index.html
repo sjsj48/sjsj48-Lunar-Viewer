@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lunar Cosmetic Viewer</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111a2b;--line:#263550;--muted:#91a2bd;--cyan:#6ee7f9;--purple:#a78bfa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#26365c 0,#10182a 42%,var(--bg) 78%);color:#edf4ff;font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.wrap{max-width:1120px;margin:auto;padding:34px 22px 60px}.brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--cyan),var(--purple));display:grid;place-items:center;color:#101729;font-weight:900;font-size:21px}.brand small{display:block;color:var(--muted);letter-spacing:.14em;font-size:10px}.brand strong{font-size:17px;letter-spacing:.04em}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.1;margin:0 0 12px;letter-spacing:-.04em}h1 span{background:linear-gradient(90deg,var(--cyan),#c4b5fd);background-clip:text;color:transparent}.intro{color:var(--muted);max-width:650px;margin:0 0 26px}
+.search{display:flex;gap:10px;padding:10px;background:#111b2d;border:1px solid var(--line);border-radius:17px;max-width:760px;box-shadow:0 18px 55px #0005}.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:9px 10px;font-size:16px}.search button{border:0;border-radius:11px;padding:0 22px;background:linear-gradient(110deg,#67d9ec,#a78bfa);color:#101729;font-weight:800;cursor:pointer}.search button:disabled{opacity:.55;cursor:wait}
+.hint{font-size:12px;color:var(--muted);margin:9px 4px 26px}.layout{display:grid;grid-template-columns:minmax(270px,.9fr) minmax(0,1.1fr);gap:18px}.panel{background:linear-gradient(145deg,#151f33ed,#0e1626ed);border:1px solid var(--line);border-radius:20px;overflow:hidden;min-height:310px}.panel-head{padding:17px 19px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.panel-head b{font-size:13px;letter-spacing:.08em}.tag{font-size:11px;color:var(--cyan);border:1px solid #397184;border-radius:99px;padding:3px 9px}
+.preview{height:370px;display:grid;place-items:center;position:relative;background:radial-gradient(ellipse at center,#263653 0,#131e32 48%,#0e1727 78%)}#skin_container{width:100%;height:100%;display:block}.empty{color:#8293ae;text-align:center;padding:30px}.empty .symbol{font-size:42px;margin-bottom:8px}.status{padding:12px 18px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+.profile{display:flex;align-items:center;gap:12px;padding:16px 19px}.avatar{width:42px;height:42px;border-radius:11px;background:#24334e;image-rendering:pixelated}.profile strong{display:block}.profile small{color:var(--muted)}
+.cosmetics{padding:16px 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-height:410px;overflow:auto}.cosmetic{border:1px solid #263650;background:#111c2e;border-radius:12px;padding:12px;min-width:0}.cosmetic b{font-size:13px;display:block;overflow-wrap:anywhere}.cosmetic small{color:var(--muted);font-size:11px}.cosmetic .id{color:#7dd3fc;font-variant-numeric:tabular-nums}
+.notice{margin-top:18px;padding:14px 16px;border:1px solid #594b79;background:#201b35;border-radius:14px;color:#c9c2df;font-size:12px}.notice b{color:#e9ddff}.footer{margin-top:24px;color:#667995;font-size:11px;text-align:center}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.preview{height:330px}.wrap{padding:24px 14px 45px}.search button{padding:0 14px}.cosmetics{max-height:360px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="brand"><div class="logo">L</div><div><strong>LUNAR COSMETIC VIEWER</strong><small>COMMUNITY 3D PREVIEW</small></div></header>
+<h1>Explore your <span>Lunar style.</span></h1>
+<p class="intro">输入 Minecraft Java 玩家名或 UUID，查询 Lunar Client 外观数据，并预览玩家皮肤与已装备饰品信息。</p>
+<form class="search" id="lookup"><input id="player" autocomplete="off" placeholder="输入 Minecraft ID / UUID，例如 Notch" required><button id="go">查询玩家 ↗</button></form>
+<div class="hint">支持 Java 玩家名或 UUID · 查询结果取决于 Mojang 与 Lunar API 的可访问性</div>
+<div class="layout">
+<section class="panel"><div class="panel-head"><b>3D PLAYER PREVIEW</b><span class="tag" id="viewtag">等待查询</span></div><div class="preview"><canvas id="skin_container"></canvas><div class="empty" id="placeholder"><div class="symbol">◇</div>输入玩家 ID 开始预览</div></div><div class="status" id="playerstatus">拖动旋转 · 滚轮缩放（加载成功后）</div></section>
+<section class="panel"><div class="panel-head"><b>LUNAR EQUIPPED COSMETICS</b><span class="tag" id="count">0 ITEMS</span></div><div class="profile" id="profile" hidden><img class="avatar" id="head" alt=""><div><strong id="pname"></strong><small id="puuid"></small></div></div><div class="cosmetics" id="items"><div class="empty" style="grid-column:1/-1">饰品数据将在查询后显示</div></div><div class="status" id="apiStatus">尚未连接 Lunar Appearance API</div></section>
+</div>
+<div class="notice"><b>关于 3D 饰品模型：</b>目前先自动读取玩家外观与装备数据，并加载皮肤 3D 预览。Lunar 各类饰品的模型文件、骨骼挂点和材质需要从实际 API 响应中确认；若接口未公开模型资源或浏览器跨域拦截，页面会明确提示，不会用普通披风假装成 Lunar 饰品。</div>
+<div class="footer">Unofficial community project · Not affiliated with Lunar Client or Mojang</div>
+</main>
+<script type="module">
+import {SkinViewer} from 'https://cdn.jsdelivr.net/npm/skinview3d@3.2.0/+esm';
+const $=id=>document.getElementById(id);
+const canvas=$('skin_container');
+let viewer;
+try{viewer=new SkinViewer({canvas,width:480,height:370,skin:null});viewer.controls.enableRotate=true;viewer.controls.enableZoom=true;viewer.controls.enablePan=false;viewer.animation=null;}catch(e){console.warn(e)}
+function uuidDash(u){return u.replace(/^(\\w{8})(\\w{4})(\\w{4})(\\w{4})(\\w{12})$/,'$1-$2-$3-$4-$5')}
+function flatten(obj,out=[],seen=new Set()){if(!obj||typeof obj!=='object'||seen.has(obj))return out;seen.add(obj);if(Array.isArray(obj)){for(const v of obj)flatten(v,out,seen);return out;}const keys=Object.keys(obj);if(keys.some(k=>/id/i.test(k))&&(keys.some(k=>/name|type|cosmetic|item/i.test(k))))out.push(obj);for(const v of Object.values(obj))flatten(v,out,seen);return out}
+function showItems(data){const raw=flatten(data);const unique=new Map();for(const x of raw){const id=x.id??x.cosmeticId??x.cosmetic_id??'';const name=x.name??x.displayName??x.display_name??x.type??x.cosmeticType??'Lunar Cosmetic';if(id!==''||name!=='Lunar Cosmetic')unique.set(String(id)+'|'+String(name),{id,name,type:x.type??x.cosmeticType??x.category??'Cosmetic'});}
+const arr=[...unique.values()];$('count').textContent=arr.length+' ITEMS';$('items').innerHTML='';if(!arr.length){$('items').innerHTML='<div class="empty" style="grid-column:1/-1">API 已返回数据，但暂未识别到饰品条目。可查看原始响应结构以适配解析器。</div>';return}
+for(const x of arr){const d=document.createElement('div');d.className='cosmetic';const b=document.createElement('b');b.textContent=x.name;const s=document.createElement('small');s.textContent=x.type+' · ID '+(x.id||'—');d.append(b,s);$('items').append(d)}}
+async function resolvePlayer(input){let clean=input.trim();if(/^[0-9a-f]{32}$/i.test(clean))return {uuid:uuidDash(clean),name:clean};if(/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(clean))return {uuid:clean,name:clean};const r=await fetch('https://api.mojang.com/users/profiles/minecraft/'+encodeURIComponent(clean));if(!r.ok)throw Error('Mojang 未找到该玩家，或查询请求被浏览器拦截');const j=await r.json();return {uuid:uuidDash(j.id),name:j.name};}
+$('lookup').addEventListener('submit',async e=>{e.preventDefault();const input=$('player').value.trim();if(!input)return;$('go').disabled=true;$('go').textContent='查询中…';$('playerstatus').textContent='正在查询玩家…';$('apiStatus').textContent='正在请求 Lunar Appearance API…';$('placeholder').hidden=false;$('placeholder').textContent='正在加载玩家数据…';$('items').innerHTML='';$('count').textContent='…';
+try{const p=await resolvePlayer(input);$('pname').textContent=p.name;$('puuid').textContent=p.uuid;$('head').src='https://crafatar.com/avatars/'+p.uuid+'?size=64&overlay';$('profile').hidden=false;
+const skinUrl='https://crafatar.com/skins/'+p.uuid;if(viewer){await viewer.loadSkin(skinUrl);viewer.width=480;viewer.height=370;$('placeholder').hidden=true;$('viewtag').textContent='皮肤已加载';$('playerstatus').textContent='皮肤 3D 预览已加载 · 拖动旋转 / 滚轮缩放';}
+const res=await fetch('https://api.lunarclientprod.com/v1/user/'+p.uuid+'/appearance',{headers:{'Accept':'application/json'}});if(!res.ok)throw Error('Lunar API 返回 HTTP '+res.status+'；可能需要确认接口地址或跨域权限');const data=await res.json();showItems(data);$('apiStatus').textContent='Lunar API 数据已获取。模型资源字段仍需进一步适配。';$('playerstatus').textContent='玩家 '+p.name+' 查询完成';$('viewtag').textContent='已连接';
+}catch(err){$('apiStatus').textContent='查询失败：'+err.message;$('playerstatus').textContent='无法完成查询，请检查 ID 或稍后重试';$('placeholder').hidden=false;$('placeholder').textContent='查询未完成';$('items').innerHTML='<div class="empty" style="grid-column:1/-1">没有取得可展示的饰品数据。可能原因：玩家不存在、API 不可用或浏览器跨域限制。</div>';$('count').textContent='0 ITEMS';}finally{$('go').disabled=false;$('go').textContent='查询玩家 ↗';}});
+</script></body></html>
