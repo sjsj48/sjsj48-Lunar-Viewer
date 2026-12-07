@@ -321,6 +321,41 @@ html[data-theme="light"] .shooting-star{filter:drop-shadow(0 0 5px rgba(72,119,2
 @media(max-width:560px){.hero-title-slot{height:156px}.landing-title{font-size:clamp(39px,10.5vw,62px)!important;max-width:calc(100vw - 28px)}.landing{overflow:visible!important}}
 @media(prefers-reduced-motion:reduce){.shooting-star{animation:none!important;opacity:0!important}}
 
+
+/* Stable title docking: viewport-centered at rest, transform-only glide into brand slot. */
+:root{--dock-x:0px;--dock-y:0px;--dock-scale:1;--hero-title-opacity:1;--brand-title-opacity:0}
+.landing{overflow:visible!important;isolation:auto!important;z-index:1!important}
+.topbar{z-index:90!important}
+.topbrand-copy{visibility:visible!important}
+.topbrand-copy strong{opacity:var(--brand-title-opacity,0)!important;transition:none!important}
+.landing-title{
+ position:fixed!important;left:50%!important;top:50%!important;right:auto!important;
+ z-index:100!important;display:block!important;visibility:visible!important;
+ width:max-content!important;max-width:calc(100vw - 28px)!important;
+ margin:0!important;padding:0!important;white-space:nowrap!important;text-wrap:nowrap!important;
+ text-align:center!important;pointer-events:none!important;
+ transform:translate3d(calc(-50% + var(--dock-x)),calc(-50% + var(--dock-y)),0) scale(var(--dock-scale))!important;
+ transform-origin:center center!important;will-change:transform,opacity!important;
+ opacity:var(--hero-title-opacity,1)!important;
+ font-family:MinecraftUser,MCDisplay,monospace!important;
+ font-size:clamp(34px,7.8vw,96px)!important;line-height:1.16!important;letter-spacing:0!important;
+ transition:none!important;
+}
+.hero-title-slot{height:clamp(150px,22vw,240px)!important}
+.topbar.scrolled .topbrand-copy{opacity:1!important;transform:none!important}
+.topbrand-copy strong{font-family:MinecraftUser,MCDisplay,monospace!important}
+html[data-theme="light"] .landing-title{
+ background-image:linear-gradient(105deg,#247f83 0%,#4b8d9c 27%,#705cae 54%,#39869a 78%,#795eb4 100%)!important;
+ background-size:260% 100%!important;background-clip:text!important;-webkit-background-clip:text!important;
+ color:transparent!important;-webkit-text-fill-color:transparent!important;
+ filter:drop-shadow(0 4px 13px rgba(39,109,133,.25))!important;
+}
+@media(max-width:560px){
+ .landing-title{font-size:clamp(30px,7.4vw,42px)!important;max-width:calc(100vw - 24px)!important}
+ .topbar,.topbar.scrolled{height:64px!important}
+}
+@media(prefers-reduced-motion:reduce){.landing-title{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -388,30 +423,33 @@ html[data-theme="light"] .shooting-star{filter:drop-shadow(0 0 5px rgba(72,119,2
  if('scrollRestoration' in history) history.scrollRestoration='manual';
  if(!location.hash) window.scrollTo(0,0);
 
- // Fixed title layer: it is no longer clipped by the hero's overflow or hidden under the header.
- let dock={left:0,top:0,dx:0,dy:0,scale:.25};
+ // Smooth hero-to-header title docking. Only transform changes during scroll.
+ let dock={dx:0,dy:0,scale:.3,ready:false};
  const measureDock=()=>{
-   topbar.classList.add('scrolled');
-   heroTitle.style.left='50%';heroTitle.style.top='50%';heroTitle.style.transform='translate(-50%,-50%)';
-   const start=heroTitle.getBoundingClientRect();
+   const before=heroTitle.getBoundingClientRect();
    const target=brandCopy.getBoundingClientRect();
-   if(start.width>0&&start.height>0&&target.width>0){
-     dock={left:start.left,top:start.top,dx:target.left-start.left,dy:target.top-start.top,
-       scale:Math.min(.34,target.width/start.width)};
-   }
-   heroTitle.style.left=dock.left+'px';heroTitle.style.top=dock.top+'px';heroTitle.style.transform='scale(1)';
+   if(before.width<1||before.height<1||target.width<1||target.height<1)return;
+   dock={
+     dx:target.left+target.width/2-window.innerWidth/2,
+     dy:target.top+target.height/2-window.innerHeight/2,
+     scale:Math.min(.42, target.width/before.width),
+     ready:true
+   };
    renderDock();
  };
  const renderDock=()=>{
-   const y=window.scrollY||0;
-   const progress=Math.min(1,Math.max(0,y/Math.max(1,landing.offsetHeight*.62)));
+   const y=Math.max(0,window.scrollY||0);
+   const progress=Math.min(1,y/Math.max(1,landing.offsetHeight*.58));
+   const eased=progress*progress*(3-2*progress);
+   const reveal=Math.min(1,Math.max(0,(progress-.78)/.22));
+   root.style.setProperty('--dock-x',(dock.dx*eased).toFixed(2)+'px');
+   root.style.setProperty('--dock-y',(dock.dy*eased).toFixed(2)+'px');
+   root.style.setProperty('--dock-scale',(1-(1-dock.scale)*eased).toFixed(4));
+   root.style.setProperty('--hero-title-opacity',(1-reveal).toFixed(3));
+   root.style.setProperty('--brand-title-opacity',reveal.toFixed(3));
    root.style.setProperty('--hero-progress',progress.toFixed(4));
    root.style.setProperty('--scroll-progress',progress.toFixed(4));
    topbar.classList.toggle('scrolled',y>18);
-   const eased=progress*progress*(3-2*progress);
-   heroTitle.style.left=(dock.left+dock.dx*eased)+'px';
-   heroTitle.style.top=(dock.top+dock.dy*eased)+'px';
-   heroTitle.style.transform='scale('+(1-(1-dock.scale)*eased)+')';
  };
  let scrollFrame=0;
  const onScroll=()=>{
@@ -420,7 +458,7 @@ html[data-theme="light"] .shooting-star{filter:drop-shadow(0 0 5px rgba(72,119,2
  };
  window.addEventListener('scroll',onScroll,{passive:true});
  window.addEventListener('resize',()=>{measureDock();renderDock()},{passive:true});
- const firstMeasure=()=>requestAnimationFrame(()=>{measureDock();renderDock()});
+ const firstMeasure=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{measureDock();renderDock()}));
  if(document.fonts?.ready)document.fonts.ready.then(firstMeasure);else firstMeasure();
  window.addEventListener('pageshow',()=>{if(!location.hash)window.scrollTo(0,0);firstMeasure()});
 
