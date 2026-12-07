@@ -72,3 +72,5 @@ jobs:
           artifact_name: lunar-pages-${{ github.run_id }}-${{ github.run_attempt }}
 
 # Publish corrected hero docking and dual marquee animation with Minecraft AE Latin font.
+
+# Refresh Pages with the latest preview build.
