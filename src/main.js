@@ -9,6 +9,10 @@ let viewer;
 let viewerInitError;
 let catalogReady;
 let currentModel;
+let appearanceItems = [];
+let visibleIds = new Set();
+let playerRecord;
+let renderSequence = 0;
 
 // Create the WebGL renderer on first use rather than during module evaluation.
 // Mobile Safari can refuse an early context allocation while the page is still
@@ -95,21 +99,42 @@ function showItems(items, resolvedIds = new Set()) {
     const empty = document.createElement('div');
     empty.className = 'empty';
     empty.style.gridColumn = '1/-1';
-    empty.textContent = 'API 已返回数据，但暂未识别到饰品条目。';
+    empty.textContent = '当前没有识别到已装备的 Lunar 饰品。';
     $('items').append(empty);
     return;
   }
   for (const item of items) {
-    const card = document.createElement('div');
+    const card = document.createElement('label');
     card.className = 'cosmetic';
+    card.style.display = 'flex';
+    card.style.alignItems = 'flex-start';
+    card.style.gap = '9px';
+    card.style.cursor = resolvedIds.has(String(item.id)) ? 'pointer' : 'not-allowed';
+    const toggle = document.createElement('input');
+    toggle.type = 'checkbox';
+    toggle.checked = visibleIds.has(String(item.id));
+    toggle.disabled = !resolvedIds.has(String(item.id));
+    toggle.setAttribute('aria-label', '显示 ' + item.name);
+    toggle.addEventListener('change', () => {
+      if (toggle.checked) visibleIds.add(String(item.id));
+      else visibleIds.delete(String(item.id));
+      applyVisibleCosmetics().catch(showRenderError);
+    });
+    const details = document.createElement('span');
+    details.style.minWidth = '0';
     const title = document.createElement('b');
     title.textContent = item.name;
     const meta = document.createElement('small');
     meta.textContent = item.type + ' · ID ' + (item.id || '—') +
-      (resolvedIds.has(String(item.id)) ? ' · 已匹配模型' : ' · 未匹配模型');
-    card.append(title, meta);
+      (resolvedIds.has(String(item.id)) ? ' · 可预览' : ' · 暂不支持 3D');
+    details.append(title, meta);
+    card.append(toggle, details);
     $('items').append(card);
   }
+}
+function showRenderError(error) {
+  console.error(error);
+  $('playerstatus').textContent = '饰品更新失败：' + (error?.message || String(error));
 }
 
 async function resolvePlayer(input) {
@@ -142,37 +167,55 @@ async function ensureCatalog() {
   await catalogReady;
 }
 
-async function renderOutfit(player, items) {
-  ensureViewer();
+async function resolveWearables(items) {
   await ensureCatalog();
-  // Use the resolved UUID, not a possibly stale or changed username, for the exact skin.
-  skinName.value = player.uuid;
-
-  // The Lunar catalog owns the canonical cosmetic category and render metadata.
-  // Do not infer model slots from the Appearance API's generic "type" field.
-  const candidates = [...new Set(items.map(item => item.id).filter(Boolean))];
+  const candidates = [...new Set(items.map(item => String(item.id)).filter(Boolean))];
   const resolved = candidates
     .map(id => lunarProvider.itemById(id))
     .filter(item => item && item.render === '3d' && item.category !== 'emotes');
-  const resolvedIds = new Set(resolved.map(item => String(item.id)));
-  const missing = candidates.filter(id => !resolvedIds.has(String(id))).length;
-  const catalogItems = new Map(resolved.map(item => [String(item.id), item]));
-  const displayItems = items.map(item => {
-    const catalogItem = catalogItems.get(String(item.id));
-    return catalogItem ? { ...item, name: catalogItem.name, type: catalogItem.category } : item;
-  });
-  showItems(displayItems, resolvedIds);
+  return { resolved, resolvedIds: new Set(resolved.map(item => String(item.id))) };
+}
 
-  $('playerstatus').textContent = '正在加载玩家模型与 ' + resolved.length + ' 件真实饰品模型…';
-  const model = await lunarProvider.dressPlayer(resolved);
+async function applyVisibleCosmetics() {
+  if (!playerRecord) return;
+  const sequence = ++renderSequence;
+  $('playerstatus').textContent = '正在更新显示的饰品…';
+  const { resolved, resolvedIds } = await resolveWearables(appearanceItems);
+  const selected = resolved.filter(item => visibleIds.has(String(item.id)));
+  const model = await lunarProvider.dressPlayer(selected);
+  if (sequence !== renderSequence) {
+    model.dispose?.();
+    return;
+  }
   viewer.setModel(model);
   currentModel = model;
   $('placeholder').hidden = true;
   $('viewtag').textContent = '3D 模型已加载';
   $('export').disabled = false;
+  $('exportgif').disabled = false;
   $('playerstatus').textContent =
-    '真实 Lunar 3D 模型已加载 · 拖动旋转 / 滚轮缩放' +
-    (missing ? ' · ' + missing + ' 条记录未匹配到可穿戴 3D 模型' : '');
+    (selected.length ? '已显示 ' + selected.length + ' 件饰品' : '仅显示玩家皮肤') +
+    ' · 可拖动旋转 / 缩放';
+}
+
+async function renderOutfit(player, items) {
+  ensureViewer();
+  await ensureCatalog();
+  skinName.value = player.uuid;
+  playerRecord = player;
+  appearanceItems = items;
+  const { resolved, resolvedIds } = await resolveWearables(items);
+  const catalogItems = new Map(resolved.map(item => [String(item.id), item]));
+  const displayItems = items.map(item => {
+    const catalogItem = catalogItems.get(String(item.id));
+    return catalogItem ? { ...item, name: catalogItem.name, type: catalogItem.category } : item;
+  });
+  visibleIds = new Set(resolved.map(item => String(item.id)));
+  showItems(displayItems, resolvedIds);
+  $('allOn').disabled = resolved.length === 0;
+  $('allOff').disabled = false;
+  $('playerstatus').textContent = '正在加载玩家皮肤与 ' + resolved.length + ' 件可用饰品…';
+  await applyVisibleCosmetics();
 }
 
 $('lookup').addEventListener('submit', async (event) => {
@@ -186,6 +229,10 @@ $('lookup').addEventListener('submit', async (event) => {
   $('placeholder').hidden = false;
   $('placeholder').textContent = '正在加载玩家数据…';
   $('export').disabled = true;
+  $('exportgif').disabled = true;
+  playerRecord = undefined;
+  appearanceItems = [];
+  visibleIds.clear();
   $('items').replaceChildren();
   $('count').textContent = '…';
 
@@ -214,6 +261,7 @@ $('lookup').addEventListener('submit', async (event) => {
     $('placeholder').hidden = false;
     $('placeholder').textContent = '加载失败：' + error.message;
     $('export').disabled = true;
+    $('exportgif').disabled = true;
     if (!$('items').children.length) {
       const empty = document.createElement('div');
       empty.className = 'empty';
@@ -284,3 +332,22 @@ $('export').addEventListener('click', () => {
 });
 
 window.addEventListener('beforeunload', () => viewer?.dispose());
+
+$('autorotate').addEventListener('change', (event) => {
+  if (viewer) viewer.autoRotate = event.target.checked;
+});
+$('allOn').addEventListener('click', () => {
+  visibleIds = new Set(appearanceItems.map(item => String(item.id)));
+  resolveWearables(appearanceItems).then(({resolvedIds}) => {
+    visibleIds = new Set([...visibleIds].filter(id => resolvedIds.has(id)));
+    showItems(appearanceItems, resolvedIds);
+    return applyVisibleCosmetics();
+  }).catch(showRenderError);
+});
+$('allOff').addEventListener('click', () => {
+  visibleIds.clear();
+  resolveWearables(appearanceItems).then(({resolvedIds}) => {
+    showItems(appearanceItems, resolvedIds);
+    return applyVisibleCosmetics();
+  }).catch(showRenderError);
+});
