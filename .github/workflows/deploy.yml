@@ -48,6 +48,13 @@ jobs:
           mkdir -p dist/preview
           cp legacy-site/index.html dist/index.html
           cp -R preview-src/dist/. dist/preview/
+      - name: Verify assembled Pages site
+        run: |
+          test -s dist/index.html
+          test -s dist/preview/index.html
+          test -s dist/preview/assets/index-C3bC2xt8.js || find dist/preview/assets -maxdepth 1 -type f -name '*.js' -print -quit | grep -q .
+          echo "Verified root and preview entrypoints:"
+          find dist -maxdepth 3 -type f -print
       - name: Configure Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/configure-pages@v5
