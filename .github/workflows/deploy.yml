@@ -1,0 +1,59 @@
+name: Build and deploy Lunar Viewer
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout legacy site
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: legacy-site
+      - name: Checkout 3D preview source
+        uses: actions/checkout@v4
+        with:
+          ref: feature/lunar-renderer-integration
+          path: preview-src
+          submodules: recursive
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: preview-src/package-lock.json
+      - run: npm ci
+        working-directory: preview-src
+      - run: npm run build -- --base=/sjsj48-Lunar-Viewer/preview/
+        working-directory: preview-src
+      - name: Assemble legacy site and preview
+        run: |
+          mkdir -p dist/preview
+          cp legacy-site/index.html dist/index.html
+          cp -R preview-src/dist/. dist/preview/
+      - name: Configure Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - name: Deploy to GitHub Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        id: deployment
+        uses: actions/deploy-pages@v4
