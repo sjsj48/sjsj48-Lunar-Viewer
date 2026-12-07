@@ -248,7 +248,7 @@ async function attachOfficialCape(model, uuid) {
   const material = new MeshBasicMaterial({ map: texture, transparent: true, side: DoubleSide });
   const cape = new Mesh(geometry, material);
   cape.name = 'MojangOfficialCape';
-  cape.position.set(0, 1.0, -0.13);
+  cape.position.set(0, 1.0, 0.13);
   cape.rotation.x = 0.08;
   const playerScene = model.object.children[0];
   if (!playerScene) {
