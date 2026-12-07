@@ -1,6 +1,7 @@
 import { Viewer } from '../vendor/assetviewer/src/three/viewer.ts';
 import { lunarProvider } from '../vendor/assetviewer/src/providers/lunar/index.ts';
 import { skinName } from '../vendor/assetviewer/src/skin.ts';
+import { RGBAFormat, UnsignedByteType, Vector2, WebGLRenderTarget } from 'three';
 
 const $ = (id) => document.getElementById(id);
 const previewHost = document.querySelector('.preview');
@@ -184,12 +185,41 @@ $('lookup').addEventListener('submit', async (event) => {
 });
 
 $('export').addEventListener('click', () => {
-  const canvas = previewHost.querySelector('canvas');
-  if (!canvas || !currentModel || !viewer) return;
+  if (!currentModel || !viewer) return;
+  let target;
   try {
-    // Render synchronously before capturing the WebGL canvas.
-    viewer.renderer.render(viewer.scene, viewer.camera);
-    canvas.toBlob((blob) => {
+    const renderer = viewer.renderer;
+    const scene = viewer.scene;
+    const camera = viewer.camera;
+    const size = renderer.getDrawingBufferSize(new Vector2());
+    const width = Math.max(1, Math.floor(size.x));
+    const height = Math.max(1, Math.floor(size.y));
+    target = new WebGLRenderTarget(width, height, {
+      format: RGBAFormat,
+      type: UnsignedByteType,
+      depthBuffer: true,
+      stencilBuffer: false
+    });
+    const pixels = new Uint8Array(width * height * 4);
+    const previousTarget = renderer.getRenderTarget();
+    renderer.setRenderTarget(target);
+    renderer.render(scene, camera);
+    renderer.readRenderTargetPixels(target, 0, 0, width, height, pixels);
+    renderer.setRenderTarget(previousTarget);
+
+    // WebGL pixels start at the bottom row; PNG canvas data starts at the top.
+    const output = document.createElement('canvas');
+    output.width = width;
+    output.height = height;
+    const context = output.getContext('2d');
+    if (!context) throw new Error('无法创建 PNG 画布');
+    const image = context.createImageData(width, height);
+    const stride = width * 4;
+    for (let y = 0; y < height; y++) {
+      image.data.set(pixels.subarray((height - 1 - y) * stride, (height - y) * stride), y * stride);
+    }
+    context.putImageData(image, 0, 0);
+    output.toBlob((blob) => {
       if (!blob) {
         $('playerstatus').textContent = 'PNG 导出失败：浏览器没有返回图像数据。';
         return;
@@ -199,11 +229,14 @@ $('export').addEventListener('click', () => {
       link.href = url;
       link.download = 'lunar-' + ($('pname').textContent || 'player') + '.png';
       link.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      $('playerstatus').textContent = 'PNG 图片已生成。';
     }, 'image/png');
   } catch (error) {
     console.error(error);
     $('playerstatus').textContent = 'PNG 导出失败：' + error.message;
+  } finally {
+    target?.dispose();
   }
 });
 
