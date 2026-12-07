@@ -96,7 +96,7 @@ function parseAppearance(data) {
 }
 
 function showItems(items, resolvedIds = new Set()) {
-  $('count').textContent = items.length + ' ITEMS';
+  $('count').textContent = items.length + ' 件饰品';
   $('items').replaceChildren();
   if (!items.length) {
     const empty = document.createElement('div');
@@ -482,12 +482,12 @@ $('lookup').addEventListener('submit', async (event) => {
     $('head').src = 'https://crafatar.com/avatars/' + player.uuid + '?size=64&overlay';
     $('profile').hidden = false;
 
-    $('apiStatus').textContent = 'Player identified. Loading Lunar 件饰品…';
+    $('apiStatus').textContent = '玩家身份解析成功，正在读取 Lunar 装备…';
     const response = await fetch(
       'https://api.lunarclientprod.com/v1/user/' + player.uuid + '/appearance',
       { headers: { Accept: 'application/json' } }
     );
-    if (!response.ok) throw new Error('Lunar Appearance HTTP ' + response.status);
+    if (!response.ok) throw new Error('Lunar 外观接口 HTTP ' + response.status);
     const appearance = await response.json();
     const items = parseAppearance(appearance);
     $('apiStatus').textContent = '已获取 ' + items.length + ' 条装备记录，正在加载 CDN 模型目录…';
