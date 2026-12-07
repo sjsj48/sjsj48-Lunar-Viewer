@@ -1,4 +1,4 @@
-import { Viewer } from '../vendor/assetviewer/src/three/viewer.ts';
+import { Viewer } from './viewer.js';
 import { lunarProvider } from '../vendor/assetviewer/src/providers/lunar/index.ts';
 import { skinName } from '../vendor/assetviewer/src/skin.ts';
 import { RGBAFormat, UnsignedByteType, Vector2, WebGLRenderTarget } from 'three';
