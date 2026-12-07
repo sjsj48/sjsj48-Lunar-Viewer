@@ -343,7 +343,8 @@ async function attachOfficialCape(model, uuid) {
   }
   context.imageSmoothingEnabled = false;
   context.drawImage(bitmap, 0, 0, 64, 32);
-  bitmap.close?.();
+  // Keep the cached ImageBitmap alive: this model is rebuilt whenever a cosmetic
+  // toggle changes, and subsequent renders reuse the same cached cape bitmap.
 
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
