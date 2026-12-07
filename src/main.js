@@ -6,14 +6,32 @@ import { RGBAFormat, UnsignedByteType, Vector2, WebGLRenderTarget } from 'three'
 const $ = (id) => document.getElementById(id);
 const previewHost = document.querySelector('.preview');
 let viewer;
+let viewerInitError;
 let catalogReady;
 let currentModel;
-try {
-  viewer = new Viewer(previewHost, false);
-  viewer.autoRotate = true;
-} catch (error) {
-  console.error('Three.js viewer initialization failed', error);
-  $('playerstatus').textContent = '3D 渲染器初始化失败：' + error.message;
+
+// Create the WebGL renderer on first use rather than during module evaluation.
+// Mobile Safari can refuse an early context allocation while the page is still
+// being initialized or restored from the background.
+function ensureViewer() {
+  if (viewer) return viewer;
+  try {
+    if (!previewHost) throw new Error('找不到 3D 预览容器');
+    viewer = new Viewer(previewHost, false);
+    viewer.autoRotate = true;
+    const canvas = previewHost.querySelector('canvas');
+    canvas?.addEventListener('webglcontextlost', (event) => {
+      event.preventDefault();
+      $('playerstatus').textContent = 'WebGL 图形上下文已丢失，请刷新页面后重试。';
+      $('export').disabled = true;
+    });
+    viewerInitError = undefined;
+    return viewer;
+  } catch (error) {
+    viewerInitError = error;
+    console.error('Three.js viewer initialization failed', error);
+    throw new Error('3D 渲染器初始化失败：' + (error?.message || String(error)));
+  }
 }
 
 function uuidDash(value) {
@@ -125,7 +143,7 @@ async function ensureCatalog() {
 }
 
 async function renderOutfit(player, items) {
-  if (!viewer) throw new Error('3D 渲染器不可用');
+  ensureViewer();
   await ensureCatalog();
   // Use the resolved UUID, not a possibly stale or changed username, for the exact skin.
   skinName.value = player.uuid;
