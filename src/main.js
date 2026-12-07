@@ -207,14 +207,14 @@ async function getOfficialCapeBitmap(uuid) {
   const key = uuidDash(uuid);
   if (!officialCapeBitmapCache.has(key)) {
     const pending = (async () => {
-      // Crafatar exposes the Mojang account cape texture with browser-readable CORS headers.
-      const response = await fetch('https://crafatar.com/capes/' + encodeURIComponent(key));
-      if (response.status === 404) return null;
+      // MCHeads supports CORS and serves the player's current official cape texture.
+      const response = await fetch('https://mc-heads.net/cape/' + encodeURIComponent(key));
+      if (response.status === 404 || response.status === 204) return null;
       if (!response.ok) throw new Error('官方披风接口 HTTP ' + response.status);
       const bitmap = await createImageBitmap(await response.blob());
-      if (bitmap.width < 12 || bitmap.height < 18) {
+      if (bitmap.width < 64 || bitmap.height < 32) {
         bitmap.close?.();
-        throw new Error('官方披风纹理尺寸不正确');
+        throw new Error('官方披风纹理尺寸不正确（预期至少 64×32）');
       }
       return bitmap;
     })().catch(error => {
@@ -234,16 +234,15 @@ async function attachOfficialCape(model, uuid) {
   canvas.height = 16;
   const context = canvas.getContext('2d');
   if (!context) return false;
-  // Standard Java cape texture: the front panel occupies (1, 1) through (10, 16).
-  context.drawImage(bitmap, 1, 1, 10, 16, 0, 0, 10, 16);
+  // The visible outer/back panel in the 64x32 Java cape atlas is x=12, y=1.
+  context.drawImage(bitmap, 12, 1, 10, 16, 0, 0, 10, 16);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = 'srgb';
   const geometry = new PlaneGeometry(10 / 16, 16 / 16);
   const material = new MeshBasicMaterial({ map: texture, transparent: true, side: DoubleSide });
   const cape = new Mesh(geometry, material);
   cape.name = 'MojangOfficialCape';
-  // The player group is rotated 180 degrees to face the camera; negative local Z is the back.
-  cape.position.set(0, 1.0, -0.13);
+  cape.position.set(0, 1.0, 0.13);
   cape.rotation.x = 0.08;
   const playerScene = model.object.children[0];
   if (!playerScene) {
