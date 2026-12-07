@@ -195,7 +195,7 @@ export class Viewer {
     const rig = this.walkRig;
     if (!rig) return;
     const elapsed = Math.max(0, time - this.walkStartedAt) / 1000;
-    const phase = elapsed * Math.PI * 2 * 1.55;
+    const phase = elapsed * Math.PI * 2 * 1.12;
     const stride = Math.sin(phase);
     for (const item of rig.bones) {
       const amount = stride * item.amount * item.sign;
