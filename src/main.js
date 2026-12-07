@@ -1,7 +1,7 @@
 import { Viewer } from './viewer.js';
 import { lunarProvider } from '../vendor/assetviewer/src/providers/lunar/index.ts';
 import { skinName } from '../vendor/assetviewer/src/skin.ts';
-import { BoxGeometry, CanvasTexture, DoubleSide, Mesh, MeshStandardMaterial, NearestFilter, RGBAFormat, SRGBColorSpace, UnsignedByteType, Vector2, WebGLRenderTarget } from 'three';
+import { BoxGeometry, CanvasTexture, DoubleSide, Group, Mesh, MeshStandardMaterial, NearestFilter, RGBAFormat, SRGBColorSpace, UnsignedByteType, Vector2, WebGLRenderTarget } from 'three';
 
 const $ = (id) => document.getElementById(id);
 const previewHost = document.querySelector('.preview');
