@@ -71,4 +71,4 @@ jobs:
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
 
-# Deploy official cape Group import fix.
+# Deploy Lunar Glass UI, walking animation, cape spring motion, and walking GIF capture.
