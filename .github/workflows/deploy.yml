@@ -71,4 +71,4 @@ jobs:
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
 
-# Deploy researched Mojang cape profile resolution and skinview3d-style geometry fix.
+# Deploy final official cape texture lookup, skinview3d geometry, and cache lifecycle fix.
