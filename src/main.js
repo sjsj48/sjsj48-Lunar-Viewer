@@ -232,28 +232,20 @@ function setOfficialCapeUvs(box) {
 }
 
 async function fetchMojangCapeBitmap(uuid) {
-  const profileUrl = 'https://playerdb.co/api/player/minecraft/' + encodeURIComponent(uuidDash(uuid));
-  const response = await fetch(profileUrl, {
-    mode: 'cors',
-    headers: { Accept: 'application/json' },
-    cache: 'no-store'
-  });
-  if (!response.ok) throw new Error('PlayerDB 玩家资料 HTTP ' + response.status);
-  const payload = await response.json();
-  const texturesProperty = payload.data?.player?.properties?.find(property => property.name === 'textures');
-  if (!texturesProperty?.value) throw new Error('PlayerDB 没有返回 Mojang textures 属性');
-  let decoded;
-  try {
-    decoded = JSON.parse(atob(texturesProperty.value));
-  } catch {
-    throw new Error('无法解码 Mojang textures 属性');
-  }
-  const capeUrl = decoded.textures?.CAPE?.url;
-  if (!capeUrl) return null;
+  // Skin Render's profile resolver is CORS-enabled and exposes the original
+  // Mojang textures.minecraft.net cape URL/hash without going through Mojang's
+  // non-CORS sessionserver endpoint.
+  const response = await fetch(
+    'https://skinrender.dev/api/profile/' + encodeURIComponent(uuidDash(uuid)),
+    { mode: 'cors', headers: { Accept: 'application/json' }, cache: 'no-store' }
+  );
+  if (!response.ok) throw new Error('Skin Render 玩家资料 HTTP ' + response.status);
+  const profile = await response.json();
+  if (!profile.capeHash || !profile.capeUrl) return null;
 
   let safeCapeUrl;
   try {
-    safeCapeUrl = new URL(capeUrl);
+    safeCapeUrl = new URL(profile.capeUrl);
   } catch {
     throw new Error('Mojang 官方披风 URL 无效');
   }
@@ -278,20 +270,42 @@ async function fetchMojangCapeBitmap(uuid) {
 }
 
 async function fetchFallbackCapeBitmap(uuid) {
-  // Skin Render offers a documented CORS-enabled 10×16 front-panel PNG.
-  const url = 'https://skinrender.dev/render/' + encodeURIComponent(uuidDash(uuid)) + '/cape?size=160';
+  // The documented Skin Render cape image is a flat 10×16 front panel.
+  // A player without a cape receives a transparent PNG, so detect that before
+  // treating this fallback as an equipped cape.
+  const url = 'https://skinrender.dev/render/' + encodeURIComponent(uuidDash(uuid)) + '/cape?size=16';
   const response = await fetch(url, { mode: 'cors', cache: 'no-store' });
   if (!response.ok) throw new Error('Skin Render 披风图像 HTTP ' + response.status);
   const front = await createImageBitmap(await response.blob());
+  const frontCanvas = document.createElement('canvas');
+  frontCanvas.width = front.width;
+  frontCanvas.height = front.height;
+  const frontContext = frontCanvas.getContext('2d', { willReadFrequently: true });
+  if (!frontContext) {
+    front.close?.();
+    throw new Error('无法检查备用披风图像');
+  }
+  frontContext.drawImage(front, 0, 0);
+  const pixels = frontContext.getImageData(0, 0, front.width, front.height).data;
+  let hasVisiblePixel = false;
+  for (let i = 3; i < pixels.length; i += 4) {
+    if (pixels[i] !== 0) { hasVisiblePixel = true; break; }
+  }
+  if (!hasVisiblePixel) {
+    front.close?.();
+    return null;
+  }
+
   const canvas = document.createElement('canvas');
   canvas.width = 64;
   canvas.height = 32;
   const context = canvas.getContext('2d');
   if (!context) {
     front.close?.();
-    throw new Error('无法创建披风纹理画布');
+    throw new Error('无法创建标准披风纹理画布');
   }
   context.imageSmoothingEnabled = false;
+  // Put the 10×16 panel into both broad faces of the standard cape atlas.
   context.drawImage(front, 0, 0, front.width, front.height, 1, 1, 10, 16);
   context.drawImage(front, 0, 0, front.width, front.height, 12, 1, 10, 16);
   front.close?.();
@@ -353,7 +367,7 @@ async function attachOfficialCape(model, uuid) {
   cape.name = 'MojangOfficialCape';
   // AssetViewer's player model is 2 blocks tall (feet at y=0). These offsets
   // translate skinview3d's pixel-space cape placement into block-space.
-  cape.position.set(0, 32 / 16, -2 / 16);
+  cape.position.set(0, 24 / 16, -2 / 16);
   cape.rotation.set((10.8 * Math.PI) / 180, Math.PI, 0);
   cape.add(mesh);
 
