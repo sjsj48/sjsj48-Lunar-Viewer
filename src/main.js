@@ -207,24 +207,22 @@ async function getOfficialCapeBitmap(uuid) {
   const key = uuidDash(uuid);
   if (!officialCapeBitmapCache.has(key)) {
     const pending = (async () => {
-      const response = await fetch('https://sessionserver.mojang.com/session/minecraft/profile/' + encodeURIComponent(key));
-      if (!response.ok) throw new Error('Mojang 资料接口 HTTP ' + response.status);
+      // Mojang's sessionserver does not expose CORS headers. Use the CORS-enabled
+      // profile endpoint, then its cape renderer to obtain the exact 10x16 front.
+      const response = await fetch('https://skinrender.dev/api/profile/' + encodeURIComponent(key));
+      if (!response.ok) throw new Error('玩家资料接口 HTTP ' + response.status);
       const profile = await response.json();
-      const texturesProperty = profile.properties?.find(property => property.name === 'textures');
-      if (!texturesProperty?.value) return null;
-      const decoded = JSON.parse(atob(texturesProperty.value));
-      const capeUrl = decoded.textures?.CAPE?.url;
-      if (!capeUrl) return null;
-      const capeResponse = await fetch(capeUrl);
-      if (!capeResponse.ok) throw new Error('官方披风纹理 HTTP ' + capeResponse.status);
+      if (!profile.capeHash && !profile.capeUrl) return null;
+      const capeResponse = await fetch('https://skinrender.dev/render/' + encodeURIComponent(key) + '/cape?size=160');
+      if (!capeResponse.ok) throw new Error('官方披风图像接口 HTTP ' + capeResponse.status);
       const bitmap = await createImageBitmap(await capeResponse.blob());
-      if (bitmap.width < 12 || bitmap.height < 18) {
+      if (bitmap.width < 10 || bitmap.height < 16) {
         bitmap.close?.();
-        throw new Error('官方披风纹理尺寸不正确');
+        throw new Error('官方披风图像尺寸不正确');
       }
       return bitmap;
     })().catch(error => {
-      console.warn('Mojang official cape unavailable', error);
+      console.warn('Official Mojang cape unavailable', error);
       return null;
     });
     officialCapeBitmapCache.set(key, pending);
@@ -235,13 +233,12 @@ async function getOfficialCapeBitmap(uuid) {
 async function attachOfficialCape(model, uuid) {
   const bitmap = await getOfficialCapeBitmap(uuid);
   if (!bitmap) return false;
-  // Mojang's cape sheet stores the visible front panel in the 10x16 region at (1, 1).
   const canvas = document.createElement('canvas');
   canvas.width = 10;
   canvas.height = 16;
   const context = canvas.getContext('2d');
   if (!context) return false;
-  context.drawImage(bitmap, 1, 1, 10, 16, 0, 0, 10, 16);
+  context.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, 10, 16);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = 'srgb';
   const geometry = new PlaneGeometry(10 / 16, 16 / 16);
