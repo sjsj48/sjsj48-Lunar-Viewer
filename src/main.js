@@ -207,18 +207,14 @@ async function getOfficialCapeBitmap(uuid) {
   const key = uuidDash(uuid);
   if (!officialCapeBitmapCache.has(key)) {
     const pending = (async () => {
-      // Mojang's sessionserver does not expose CORS headers. Use the CORS-enabled
-      // profile endpoint, then its cape renderer to obtain the exact 10x16 front.
-      const response = await fetch('https://skinrender.dev/api/profile/' + encodeURIComponent(key));
-      if (!response.ok) throw new Error('玩家资料接口 HTTP ' + response.status);
-      const profile = await response.json();
-      if (!profile.capeHash && !profile.capeUrl) return null;
-      const capeResponse = await fetch('https://skinrender.dev/render/' + encodeURIComponent(key) + '/cape?size=16');
-      if (!capeResponse.ok) throw new Error('官方披风图像接口 HTTP ' + capeResponse.status);
-      const bitmap = await createImageBitmap(await capeResponse.blob());
-      if (bitmap.width < 10 || bitmap.height < 16) {
+      // Crafatar exposes the Mojang account cape texture with browser-readable CORS headers.
+      const response = await fetch('https://crafatar.com/capes/' + encodeURIComponent(key));
+      if (response.status === 404) return null;
+      if (!response.ok) throw new Error('官方披风接口 HTTP ' + response.status);
+      const bitmap = await createImageBitmap(await response.blob());
+      if (bitmap.width < 12 || bitmap.height < 18) {
         bitmap.close?.();
-        throw new Error('官方披风图像尺寸不正确');
+        throw new Error('官方披风纹理尺寸不正确');
       }
       return bitmap;
     })().catch(error => {
@@ -238,14 +234,16 @@ async function attachOfficialCape(model, uuid) {
   canvas.height = 16;
   const context = canvas.getContext('2d');
   if (!context) return false;
-  context.drawImage(bitmap, 0, 0, 10, 16);
+  // Standard Java cape texture: the front panel occupies (1, 1) through (10, 16).
+  context.drawImage(bitmap, 1, 1, 10, 16, 0, 0, 10, 16);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = 'srgb';
   const geometry = new PlaneGeometry(10 / 16, 16 / 16);
   const material = new MeshBasicMaterial({ map: texture, transparent: true, side: DoubleSide });
   const cape = new Mesh(geometry, material);
   cape.name = 'MojangOfficialCape';
-  cape.position.set(0, 1.0, 0.13);
+  // The player group is rotated 180 degrees to face the camera; negative local Z is the back.
+  cape.position.set(0, 1.0, -0.13);
   cape.rotation.x = 0.08;
   const playerScene = model.object.children[0];
   if (!playerScene) {
