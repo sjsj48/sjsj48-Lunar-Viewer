@@ -554,8 +554,7 @@ $('export').addEventListener('click', () => {
         $('playerstatus').textContent = 'PNG 导出失败：浏览器没有返回图像数据。';
         return;
       }
-      URL.revokeObjectURL(workerUrl);
-    const url = URL.createObjectURL(blob);
+      const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
       link.download = 'lunar-' + ($('pname').textContent || 'player') + '.png';
@@ -583,6 +582,7 @@ $('exportgif').addEventListener('click', async () => {
   const oldText = button.textContent;
   const oldRotate = viewer.autoRotate;
   const startRotation = currentModel.object.rotation.y;
+  let workerUrl = null;
   button.disabled = true;
   button.textContent = '录制中…';
   viewer.autoRotate = false;
@@ -591,7 +591,7 @@ $('exportgif').addEventListener('click', async () => {
     const workerResponse = await fetch('https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js');
     if (!workerResponse.ok) throw new Error('GIF 编码工作线程下载失败（HTTP ' + workerResponse.status + '）');
     const workerSource = await workerResponse.text();
-    const workerUrl = URL.createObjectURL(new Blob([workerSource], { type: 'application/javascript' }));
+    workerUrl = URL.createObjectURL(new Blob([workerSource], { type: 'application/javascript' }));
     const gif = new window.GIF({
       workers: 2,
       quality: 10,
@@ -630,6 +630,7 @@ $('exportgif').addEventListener('click', async () => {
     console.error(error);
     $('playerstatus').textContent = 'GIF 导出失败：' + (error?.message || String(error));
   } finally {
+    if (workerUrl) URL.revokeObjectURL(workerUrl);
     if (currentModel) currentModel.object.rotation.y = startRotation;
     viewer.autoRotate = oldRotate;
     button.disabled = false;
