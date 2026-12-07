@@ -333,6 +333,66 @@ $('export').addEventListener('click', () => {
 
 window.addEventListener('beforeunload', () => viewer?.dispose());
 
+$('exportgif').addEventListener('click', async () => {
+  if (!currentModel || !viewer) return;
+  if (typeof window.GIF !== 'function') {
+    $('playerstatus').textContent = 'GIF 编码器加载失败，请检查网络后刷新页面重试。';
+    return;
+  }
+  const button = $('exportgif');
+  const oldText = button.textContent;
+  const oldRotate = viewer.autoRotate;
+  const startRotation = currentModel.object.rotation.y;
+  button.disabled = true;
+  button.textContent = '录制中…';
+  viewer.autoRotate = false;
+  $('playerstatus').textContent = '正在生成 GIF（约 4 秒循环）…';
+  try {
+    const gif = new window.GIF({
+      workers: 2,
+      quality: 10,
+      width: Math.min(480, viewer.renderer.domElement.width),
+      height: Math.min(480, viewer.renderer.domElement.height),
+      workerScript: 'https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js'
+    });
+    const frames = 36;
+    const canvas = viewer.renderer.domElement;
+    const ratio = Math.min(1, 480 / Math.max(canvas.width, canvas.height));
+    const width = Math.max(1, Math.round(canvas.width * ratio));
+    const height = Math.max(1, Math.round(canvas.height * ratio));
+    gif.options.width = width;
+    gif.options.height = height;
+    for (let i = 0; i < frames; i++) {
+      currentModel.object.rotation.y = startRotation + (Math.PI * 2 * i / frames);
+      viewer.renderer.render(viewer.scene, viewer.camera);
+      gif.addFrame(canvas, { copy: true, delay: 100 });
+      await new Promise(resolve => setTimeout(resolve, 25));
+    }
+    currentModel.object.rotation.y = startRotation;
+    viewer.renderer.render(viewer.scene, viewer.camera);
+    const blob = await new Promise((resolve, reject) => {
+      gif.on('finished', resolve);
+      gif.on('error', reject);
+      gif.render();
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'lunar-' + ($('pname').textContent || 'player') + '.gif';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+    $('playerstatus').textContent = 'GIF 已生成并开始下载。';
+  } catch (error) {
+    console.error(error);
+    $('playerstatus').textContent = 'GIF 导出失败：' + (error?.message || String(error));
+  } finally {
+    if (currentModel) currentModel.object.rotation.y = startRotation;
+    viewer.autoRotate = oldRotate;
+    button.disabled = false;
+    button.textContent = oldText;
+  }
+});
+
 $('autorotate').addEventListener('change', (event) => {
   if (viewer) viewer.autoRotate = event.target.checked;
 });
