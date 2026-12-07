@@ -1,7 +1,7 @@
 import { Viewer } from './viewer.js';
 import { lunarProvider } from '../vendor/assetviewer/src/providers/lunar/index.ts';
 import { skinName } from '../vendor/assetviewer/src/skin.ts';
-import { RGBAFormat, UnsignedByteType, Vector2, WebGLRenderTarget } from 'three';
+import { CanvasTexture, DoubleSide, Mesh, MeshBasicMaterial, PlaneGeometry, RGBAFormat, UnsignedByteType, Vector2, WebGLRenderTarget } from 'three';
 
 const $ = (id) => document.getElementById(id);
 const previewHost = document.querySelector('.preview');
@@ -15,6 +15,7 @@ let playerRecord;
 let renderSequence = 0;
 let modelCheckResults = new Map();
 let failedModelReasons = new Map();
+const officialCapeBitmapCache = new Map();
 
 // Create the WebGL renderer on first use rather than during module evaluation.
 // Mobile Safari can refuse an early context allocation while the page is still
@@ -202,6 +203,72 @@ async function resolveWearables(items) {
   };
 }
 
+async function getOfficialCapeBitmap(uuid) {
+  const key = uuidDash(uuid);
+  if (!officialCapeBitmapCache.has(key)) {
+    const pending = (async () => {
+      const response = await fetch('https://sessionserver.mojang.com/session/minecraft/profile/' + encodeURIComponent(key));
+      if (!response.ok) throw new Error('Mojang 资料接口 HTTP ' + response.status);
+      const profile = await response.json();
+      const texturesProperty = profile.properties?.find(property => property.name === 'textures');
+      if (!texturesProperty?.value) return null;
+      const decoded = JSON.parse(atob(texturesProperty.value));
+      const capeUrl = decoded.textures?.CAPE?.url;
+      if (!capeUrl) return null;
+      const capeResponse = await fetch(capeUrl);
+      if (!capeResponse.ok) throw new Error('官方披风纹理 HTTP ' + capeResponse.status);
+      const bitmap = await createImageBitmap(await capeResponse.blob());
+      if (bitmap.width < 12 || bitmap.height < 18) {
+        bitmap.close?.();
+        throw new Error('官方披风纹理尺寸不正确');
+      }
+      return bitmap;
+    })().catch(error => {
+      console.warn('Mojang official cape unavailable', error);
+      return null;
+    });
+    officialCapeBitmapCache.set(key, pending);
+  }
+  return officialCapeBitmapCache.get(key);
+}
+
+async function attachOfficialCape(model, uuid) {
+  const bitmap = await getOfficialCapeBitmap(uuid);
+  if (!bitmap) return false;
+  // Mojang's cape sheet stores the visible front panel in the 10x16 region at (1, 1).
+  const canvas = document.createElement('canvas');
+  canvas.width = 10;
+  canvas.height = 16;
+  const context = canvas.getContext('2d');
+  if (!context) return false;
+  context.drawImage(bitmap, 1, 1, 10, 16, 0, 0, 10, 16);
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = 'srgb';
+  const geometry = new PlaneGeometry(10 / 16, 16 / 16);
+  const material = new MeshBasicMaterial({ map: texture, transparent: true, side: DoubleSide });
+  const cape = new Mesh(geometry, material);
+  cape.name = 'MojangOfficialCape';
+  cape.position.set(0, 1.0, -0.13);
+  cape.rotation.x = 0.08;
+  const playerScene = model.object.children[0];
+  if (!playerScene) {
+    geometry.dispose();
+    material.dispose();
+    texture.dispose();
+    return false;
+  }
+  playerScene.add(cape);
+  const originalDispose = model.dispose?.bind(model);
+  model.dispose = () => {
+    playerScene.remove(cape);
+    geometry.dispose();
+    material.dispose();
+    texture.dispose();
+    originalDispose?.();
+  };
+  return true;
+}
+
 async function applyVisibleCosmetics() {
   if (!playerRecord) return;
   const sequence = ++renderSequence;
@@ -209,6 +276,16 @@ async function applyVisibleCosmetics() {
   const { resolved, resolvedIds, failedIds } = await resolveWearables(appearanceItems);
   const selected = resolved.filter(item => visibleIds.has(String(item.id)));
   const model = await lunarProvider.dressPlayer(selected);
+  if (sequence !== renderSequence) {
+    model.dispose?.();
+    return;
+  }
+  let hasOfficialCape = false;
+  try {
+    hasOfficialCape = await attachOfficialCape(model, playerRecord.uuid);
+  } catch (error) {
+    console.warn('Official Mojang cape could not be attached', error);
+  }
   if (sequence !== renderSequence) {
     model.dispose?.();
     return;
@@ -222,6 +299,7 @@ async function applyVisibleCosmetics() {
   const failedNames = appearanceItems.filter(item => failedModelReasons.has(String(item.id))).map(item => item.name || item.id);
   $('playerstatus').textContent =
     (selected.length ? '已显示 ' + selected.length + ' 件饰品' : '仅显示玩家基础皮肤') +
+    (hasOfficialCape ? ' · 已加载 Mojang 官方披风' : '') +
     ' · 可拖动旋转 / 缩放' +
     (failedNames.length ? ' · ' + failedNames.length + ' 件模型加载失败：' + failedNames.slice(0, 4).join('、') : '');
 
@@ -440,8 +518,8 @@ $('allOn').addEventListener('click', () => {
 });
 $('allOff').addEventListener('click', () => {
   resolveWearables(appearanceItems).then(({resolved, resolvedIds}) => {
-    // Keep the player's base skin and Lunar cloak-category items, hide all other cosmetics.
-    visibleIds = new Set(resolved.filter(item => item.category === 'cloak').map(item => String(item.id)));
+    // Hide every Lunar cosmetic. The base Minecraft skin and any Mojang account cape remain.
+    visibleIds = new Set();
     showItems(appearanceItems, resolvedIds);
     return applyVisibleCosmetics();
   }).catch(showRenderError);
