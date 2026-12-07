@@ -191,38 +191,144 @@ html[data-theme="light"] .hero-moon{opacity:.24}
 .topbrand-copy{display:block}.topbrand-copy strong{font-size:11px;letter-spacing:.035em}.topbrand-copy small{font-size:8px}
 @media(max-width:560px){.landing-title{font-size:clamp(43px,10.5vw,68px);letter-spacing:-.06em}.hero-marquee{font-size:8px}.hero-marquee-bottom{font-size:8px}.topbrand-copy strong{font-size:9px}}
 html[data-theme="light"] .landing-title{background:linear-gradient(100deg,#227d82,#5669a8 52%,#8061b6);background-size:220% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:titleGradient 8s ease-in-out infinite,heroTitleIn 1.1s cubic-bezier(.2,.8,.2,1) both}
+
+/* 2026 visual correction: visible hero, reliable dock transition, cosmic field and moving dual ribbons */
+:root{--mx:50vw;--my:30vh}
+body{
+ background:
+ radial-gradient(ellipse at 50% 16%,rgba(48,91,150,.28),transparent 48%),
+ radial-gradient(ellipse at 82% 62%,rgba(95,65,160,.16),transparent 44%),
+ radial-gradient(ellipse at 12% 78%,rgba(44,130,145,.12),transparent 42%),#070b16;
+}
+body::after{opacity:.22;background-image:
+ radial-gradient(1px 1px at 8% 14%,rgba(224,244,255,.9) 99%,transparent),
+ radial-gradient(1px 1px at 22% 38%,rgba(178,218,255,.8) 99%,transparent),
+ radial-gradient(1.5px 1.5px at 42% 12%,rgba(255,255,255,.9) 99%,transparent),
+ radial-gradient(1px 1px at 61% 31%,rgba(195,205,255,.8) 99%,transparent),
+ radial-gradient(1.5px 1.5px at 78% 17%,rgba(255,255,255,.85) 99%,transparent),
+ radial-gradient(1px 1px at 91% 48%,rgba(178,218,255,.8) 99%,transparent),
+ radial-gradient(1px 1px at 13% 72%,rgba(255,255,255,.75) 99%,transparent),
+ radial-gradient(1.5px 1.5px at 53% 83%,rgba(178,218,255,.8) 99%,transparent),
+ radial-gradient(1px 1px at 87% 89%,rgba(255,255,255,.8) 99%,transparent);
+ background-size:100% 100%;mask-image:none}
+.hero-stars{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.hero-stars::before{content:"";position:absolute;inset:-12%;background:
+ radial-gradient(1px 1px at 8% 20%,#eafcff 98%,transparent),
+ radial-gradient(1.5px 1.5px at 18% 64%,#b7d9ff 98%,transparent),
+ radial-gradient(1px 1px at 32% 30%,#fff 98%,transparent),
+ radial-gradient(1.5px 1.5px at 46% 13%,#c6d5ff 98%,transparent),
+ radial-gradient(1px 1px at 58% 72%,#fff 98%,transparent),
+ radial-gradient(1.5px 1.5px at 71% 26%,#b8e8ff 98%,transparent),
+ radial-gradient(1px 1px at 84% 58%,#fff 98%,transparent),
+ radial-gradient(1px 1px at 94% 18%,#d5dfff 98%,transparent);
+ background-size:100% 100%;opacity:.75;animation:starDrift 26s ease-in-out infinite alternate}
+.hero-stars::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,rgba(63,104,158,.22),transparent 58%);mix-blend-mode:screen}
+.nebula{position:absolute;width:48vw;height:38vw;min-width:260px;min-height:220px;border-radius:50%;filter:blur(70px);opacity:.2}
+.nebula-a{left:4%;top:22%;background:rgba(45,160,173,.35)}
+.nebula-b{right:2%;top:34%;background:rgba(128,94,202,.34)}
+.shooting-star{position:absolute;top:22%;left:-20%;width:150px;height:1px;background:linear-gradient(90deg,transparent,rgba(202,241,255,.9),transparent);transform:rotate(-22deg);animation:shootingStar 11s 2s ease-in-out infinite}
+@keyframes starDrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(1.5%,-1%,0)}}
+@keyframes shootingStar{0%,70%,100%{opacity:0;translate:0 0}74%{opacity:.8}82%{opacity:0;translate:135vw 42vh}}
+.landing{overflow:hidden;isolation:isolate}
+.landing-content{width:min(1080px,100%);margin-inline:auto}
+.landing-title{
+ display:block!important;position:relative;z-index:34;width:fit-content;max-width:calc(100vw - 36px);
+ margin:0 auto!important;opacity:1!important;visibility:visible!important;
+ font-family:MCDisplay,monospace!important;font-size:clamp(46px,9.2vw,116px)!important;
+ line-height:1.12!important;letter-spacing:-.045em!important;
+ background:linear-gradient(105deg,#78e8dc 0%,#b2e8dc 24%,#b6a0ff 50%,#92e6e3 76%,#c3aaff 100%);
+ background-size:260% 100%;background-clip:text;-webkit-background-clip:text;
+ color:transparent;-webkit-text-fill-color:transparent;
+ transform-origin:top left;will-change:transform;
+ animation:titleGradient 7s ease-in-out infinite,heroTitleIn 1s cubic-bezier(.2,.8,.2,1) both;
+ transition:none!important;
+}
+.topbrand-copy{visibility:hidden;opacity:0;transform:translateY(5px);transition:opacity .25s,transform .3s,visibility .25s}
+.topbar.scrolled .topbrand-copy{visibility:visible;opacity:1;transform:translateY(0)}
+.topbar.scrolled .topbrand-copy strong{opacity:0!important}
+.topbrand-copy small{opacity:.9}
+.hero-kicker,.hero-rule,.hero-subtitle,.hero-marquee,.hero-scroll{transition:opacity .18s linear}
+.hero-kicker,.hero-rule,.hero-subtitle{opacity:calc(1 - var(--hero-progress)*1.7)}
+.hero-scroll{opacity:calc(1 - var(--hero-progress)*1.8)}
+.hero-marquee{display:block!important;width:min(760px,88vw);margin:24px auto 0;overflow:hidden}
+.hero-marquee-top{transform:rotate(-1deg)}
+.hero-marquee-bottom{display:block!important;transform:rotate(1deg);margin-top:12px}
+.hero-marquee .marquee-track{display:flex;width:max-content;white-space:nowrap;will-change:transform;animation:none!important}
+.hero-marquee .marquee-track span{flex:none;padding-right:3.2em;background:linear-gradient(90deg,#8fe8d7,#c0a6ff 52%,#8fe8d7);background-size:220% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:ribbonTextFlow 5s linear infinite}
+@keyframes ribbonTextFlow{to{background-position:220% 50%}}
+.hero-marquee-bottom{border-color:rgba(173,145,255,.22);background:linear-gradient(100deg,rgba(96,123,170,.13),rgba(111,86,165,.16),rgba(54,143,151,.12))}
+.brandmark{
+ position:relative;overflow:hidden;border-radius:12px!important;
+ background:linear-gradient(120deg,#8ff0d1,#73dfe7 46%,#a88dff 78%,#8ff0d1)!important;
+ background-size:240% 100%!important;animation:brandFlow 5s linear infinite;
+ color:#10172b!important;box-shadow:0 0 25px rgba(114,221,220,.2)!important
+}
+.brandmark svg{width:27px;height:27px;display:block}
+@keyframes brandFlow{to{background-position:240% 50%}}
+.search{width:100%;max-width:790px;margin:0 auto 10px}
+.search button{
+ background:linear-gradient(110deg,#8cebc7,#70dfe1 48%,#a990ff 76%,#8cebc7)!important;
+ background-size:240% 100%!important;animation:brandFlow 5.5s linear infinite;
+ color:#071523!important
+}
+.workspace{padding-inline:clamp(16px,3vw,32px)}
+.workspace-inner{width:min(1120px,100%);margin-inline:auto}
+html[data-theme="light"] body{background:
+ radial-gradient(ellipse at 50% 12%,rgba(130,174,220,.25),transparent 52%),
+ radial-gradient(ellipse at 85% 68%,rgba(174,145,230,.16),transparent 44%),#f1f5fb}
+html[data-theme="light"] .hero-stars::before{opacity:.25}
+html[data-theme="light"] .hero-stars::after{opacity:.2}
+html[data-theme="light"] .landing-title{
+ background:linear-gradient(105deg,#237f83 0%,#3f8c92 24%,#665aa8 52%,#367f9b 76%,#7357a8 100%);
+ background-size:260% 100%;background-clip:text;-webkit-background-clip:text;
+ color:transparent;-webkit-text-fill-color:transparent;
+ animation:titleGradient 7s ease-in-out infinite,heroTitleIn 1s cubic-bezier(.2,.8,.2,1) both
+}
+html[data-theme="light"] .hero-marquee .marquee-track span{background-image:linear-gradient(90deg,#167e78,#6548a4 52%,#167e78)}
+@media(max-width:560px){
+ .landing{min-height:100svh;padding:104px 16px 86px}
+ .landing-title{font-size:clamp(38px,10.5vw,64px)!important;line-height:1.16!important;max-width:calc(100vw - 32px)}
+ .hero-marquee{width:calc(100vw - 34px);font-size:9px}
+ .hero-marquee-bottom{font-size:9px}
+ .workspace-inner{width:100%}
+ .search{width:100%;margin-inline:auto}
+}
+@media(prefers-reduced-motion:reduce){
+ .hero-stars::before,.shooting-star,.brandmark,.search button,.hero-marquee .marquee-track span{animation:none!important}
+}
+
 </style>
 </head>
 <body>
 <header class="topbar" id="topbar">
- <div class="topbrand"><div class="brandmark" aria-label="Lunar Client"><svg viewBox="0 0 40 40" role="img" aria-hidden="true"><path d="M20 3.8 35 10.5v12.2c0 7.7-6.2 12.1-15 14.5C11.2 34.8 5 30.4 5 22.7V10.5L20 3.8Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M24.8 11.2a10.2 10.2 0 1 0 4.6 17.9 11.2 11.2 0 0 1-4.6-17.9Z" fill="currentColor"/><path d="m13 29 2.2-3.2 2.2 3.2m6.1-14.6.8-1.6.8 1.6 1.6.8-1.6.8-.8 1.6-.8-1.6-1.6-.8 1.6-.8Z" fill="currentColor" opacity=".85"/></svg></div><div class="topbrand-copy"><strong class="mc">Explore Your Lunar Style</strong><small>3D COSMETIC VIEWER</small></div></div>
- <button class="theme-switch" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="切换浅色模式"><span class="switch-icon sun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.2v2.2M12 19.6v2.2M2.2 12h2.2M19.6 12h2.2M5.1 5.1l1.6 1.6m10.6 10.6 1.6 1.6m0-13.8-1.6 1.6M6.7 17.3l-1.6 1.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="switch-icon moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.8 15.2A8.4 8.4 0 0 1 8.8 4.2 8.7 8.7 0 1 0 19.8 15.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span><span class="switch-knob"></span></button>
+ <div class="topbrand"><div class="brandmark" aria-label="Lunar-inspired mark"><svg viewBox="0 0 40 40" role="img" aria-hidden="true"><path d="M25.9 5.7a14.4 14.4 0 1 0 8.4 24.9A16.2 16.2 0 1 1 25.9 5.7Z" fill="#10172b"/><path d="m27.7 7.2 1.6 4.1 4.1 1.6-4.1 1.6-1.6 4.1-1.6-4.1-4.1-1.6 4.1-1.6 1.6-4.1Z" fill="#10172b"/><circle cx="10" cy="11" r="1.3" fill="#10172b"/><circle cx="11" cy="29" r="1" fill="#10172b"/></svg></div><div class="topbrand-copy"><strong class="mc">Explore Your Lunar Style</strong><small>3D COSMETIC VIEWER</small></div></div>
+ <button class="theme-switch" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="Switch to light mode"><span class="switch-icon sun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.2v2.2M12 19.6v2.2M2.2 12h2.2M19.6 12h2.2M5.1 5.1l1.6 1.6m10.6 10.6 1.6 1.6m0-13.8-1.6 1.6M6.7 17.3l-1.6 1.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="switch-icon moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.8 15.2A8.4 8.4 0 0 1 8.8 4.2 8.7 8.7 0 1 0 19.8 15.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span><span class="switch-knob"></span></button>
 </header>
 <section class="landing" id="landing" aria-label="Lunar Style welcome">
- <div class="hero-moon" aria-hidden="true"><svg viewBox="0 0 640 520"><defs><radialGradient id="crescentGlow"><stop offset="0" stop-color="#8de9df" stop-opacity=".18"/><stop offset="1" stop-color="#8de9df" stop-opacity="0"/></radialGradient><linearGradient id="crescentFill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e2f8f2"/><stop offset=".48" stop-color="#a9c8dc"/><stop offset="1" stop-color="#a995e8"/></linearGradient><filter id="softBlur"><feGaussianBlur stdDeviation="18"/></filter></defs><ellipse cx="326" cy="252" rx="205" ry="205" fill="url(#crescentGlow)" filter="url(#softBlur)"/><path d="M365 92c-99 18-163 114-145 213 17 96 108 158 204 140-39 33-91 51-146 42-116-19-194-129-175-245S232 48 348 67c40 7 76 26 104 53-27-19-57-29-87-28Z" fill="url(#crescentFill)" opacity=".62"/><path d="M366 105c-80 25-128 106-113 190 12 72 66 127 135 140" fill="none" stroke="#d8fff4" stroke-opacity=".42" stroke-width="2" stroke-linecap="round"/><circle cx="465" cy="144" r="2.4" fill="#b7a5ff" opacity=".75"/><circle cx="170" cy="344" r="1.8" fill="#8de9df" opacity=".8"/></svg></div>
+ <div class="hero-stars" aria-hidden="true"><span class="nebula nebula-a"></span><span class="nebula nebula-b"></span><span class="star-dust"></span><span class="shooting-star"></span></div>
  <div class="landing-content">
   <h1 class="landing-title" id="heroTitle" aria-label="Explore Your Lunar Style">Explore Your Lunar Style</h1>
   <div class="hero-marquee hero-marquee-top" aria-label="Your cosmetics, your style"><div class="marquee-track"><span>YOUR COSMETICS · YOUR STYLE · LUNAR CLIENT · YOUR COSMETICS · YOUR STYLE · </span><span aria-hidden="true">YOUR COSMETICS · YOUR STYLE · LUNAR CLIENT · YOUR COSMETICS · YOUR STYLE · </span></div></div><div class="hero-marquee hero-marquee-bottom" aria-label="Make your look unique"><div class="marquee-track"><span>MAKE YOUR LOOK UNIQUE · SHOW EVERY DETAIL · OWN YOUR STYLE · </span><span aria-hidden="true">MAKE YOUR LOOK UNIQUE · SHOW EVERY DETAIL · OWN YOUR STYLE · </span></div></div>
   <div class="hero-rule"></div>
   
  </div>
- <a class="hero-scroll" href="#workspace" aria-label="向下滚动进入工作区"><span>SCROLL TO EXPLORE</span><span class="scroll-arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+ <a class="hero-scroll" href="#workspace" aria-label="Scroll down to open the workspace"><span>SCROLL TO EXPLORE</span><span class="scroll-arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
 </section>
 <section class="workspace" id="workspace" aria-label="Lunar 3D preview workspace">
  <div class="workspace-inner">
-  <section class="workspace-heading" data-reveal><div class="eyebrow">PLAYER IDENTITY · LIVE COSMETIC RENDER</div><p>输入 Minecraft Java 玩家名或 UUID，读取 Lunar Client 装备，并在实时 3D 预览中切换饰品、官方披风与动作。</p></section>
-  <form class="search glass" id="lookup" data-reveal><input id="player" autocomplete="off" placeholder="输入 Minecraft ID / UUID，例如 Notch" required><button id="go">查询玩家 <span class="query-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></form>
-  <div class="hint" data-reveal>支持 Java 玩家名或 UUID · 鼠标拖动旋转 · 滚轮缩放 · 开启行走可预览披风摆动</div>
+  <section class="workspace-heading" data-reveal><div class="eyebrow">PLAYER IDENTITY · LIVE COSMETIC RENDER</div><p>Enter a Minecraft Java username or UUID to load Lunar Client cosmetics, the official cape, and live 3D animations.</p></section>
+  <form class="search glass" id="lookup" data-reveal><input id="player" autocomplete="off" placeholder="Minecraft username or UUID, e.g. Notch" required><button id="go">Find Player <span class="query-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></form>
+  <div class="hint" data-reveal>Java username or UUID · Drag to rotate · Scroll to zoom · Enable walking to preview cape physics</div>
   <div class="layout">
    <section class="panel glass" data-reveal>
-    <div class="panel-head"><b>01 / 3D PLAYER PREVIEW</b><div class="preview-controls"><label class="control-label"><input id="autorotate" type="checkbox" checked> 自动旋转</label><label class="control-label"><input id="walking" type="checkbox" disabled> 行走展示</label><button class="export-btn" id="export" type="button" disabled>导出 PNG</button><button class="export-btn purple" id="exportgif" type="button" disabled>导出 GIF</button><span class="tag" id="viewtag">等待查询</span></div></div>
-    <div class="preview"><div class="empty" id="placeholder"><div class="symbol">◇</div>输入玩家 ID 开始预览</div></div><div class="status" id="playerstatus">待机中 · 加载成功后可拖动旋转与缩放</div>
+    <div class="panel-head"><b>01 / 3D PLAYER PREVIEW</b><div class="preview-controls"><label class="control-label"><input id="autorotate" type="checkbox" checked> Auto Rotate</label><label class="control-label"><input id="walking" type="checkbox" disabled> Walk</label><button class="export-btn" id="export" type="button" disabled>Export PNG</button><button class="export-btn purple" id="exportgif" type="button" disabled>Export GIF</button><span class="tag" id="viewtag">Awaiting Player</span></div></div>
+    <div class="preview"><div class="empty" id="placeholder"><div class="symbol">◇</div>Enter a player ID to preview</div></div><div class="status" id="playerstatus">Ready · Drag to rotate and scroll to zoom after loading</div>
    </section>
    <section class="panel glass" data-reveal>
     <div class="panel-head"><b>02 / LUNAR EQUIPPED COSMETICS</b><span class="tag" id="count">0 ITEMS</span></div>
     <div class="profile" id="profile" hidden><img class="avatar" id="head" alt=""><div><strong id="pname"></strong><small id="puuid"></small></div></div>
-    <div class="cosmetic-actions"><button class="soft-btn" id="allOn" type="button">全部开启</button><button class="soft-btn" id="allOff" type="button">仅官方外观</button><small>仅官方外观会隐藏全部 Lunar 饰品，保留 Mojang 皮肤及账号披风</small></div>
-    <div class="cosmetics" id="items"><div class="empty" style="grid-column:1/-1">饰品数据将在查询后显示</div></div><div class="status" id="apiStatus">尚未连接 Lunar Appearance API</div>
+    <div class="cosmetic-actions"><button class="soft-btn" id="allOn" type="button">Show All</button><button class="soft-btn" id="allOff" type="button">Official Skin + Cape</button><small>Hide all Lunar cosmetics while keeping the Mojang skin and official account cape</small></div>
+    <div class="cosmetics" id="items"><div class="empty" style="grid-column:1/-1">Cosmetics will appear here after lookup</div></div><div class="status" id="apiStatus">Lunar Appearance API not connected</div>
    </section>
   </div>
   <div class="notice glass" data-reveal><b>RENDER NOTES /</b> 饰品通过 Lunar CDN 的公开模型、纹理和骨骼数据加载；官方披风使用 Mojang 纹理和标准披风 UV。部分不具备 3D 模型的外观不会被伪装成 3D 饰品。</div>
@@ -231,26 +337,127 @@ html[data-theme="light"] .landing-title{background:linear-gradient(100deg,#227d8
 </section>
 <script>
 (() => {
- const root=document.documentElement, reduced=matchMedia('(prefers-reduced-motion: reduce)').matches, fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
- const themeButton=document.getElementById('themeToggle'), topbar=document.getElementById('topbar');
- const stored=(()=>{try{return localStorage.getItem('lunar-viewer-theme')}catch{return null}})();
- const setTheme=theme=>{root.dataset.theme=theme;themeButton.setAttribute('aria-checked',String(theme==='light'));themeButton.setAttribute('aria-label',theme==='light'?'切换到深色模式':'切换到浅色模式');const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=theme==='light'?'#f1f5fb':'#080c17'};
- setTheme(stored==='light'?'light':'dark');
- themeButton.addEventListener('click',()=>{const next=root.dataset.theme==='dark'?'light':'dark';setTheme(next);try{localStorage.setItem('lunar-viewer-theme',next)}catch{}});
- const heroTitle=document.getElementById('heroTitle'),landing=document.getElementById('landing');
- // Minecraft-style &r inspired title scramble; slower left-to-right lock-in.
- if(!reduced){const finalTitle='Explore Your Lunar Style',glyphs='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*+-/<>',started=performance.now(),duration=1450;const scramble=now=>{const p=Math.min(1,(now-started)/duration),locked=Math.floor(p*finalTitle.length);let value='';for(let i=0;i<finalTitle.length;i++){const c=finalTitle[i];value+=i<locked||c===' '?c:glyphs[(Math.random()*glyphs.length)|0]}heroTitle.textContent=value;if(p<1)requestAnimationFrame(scramble);else heroTitle.textContent=finalTitle};requestAnimationFrame(scramble)}
+ const root=document.documentElement;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+ const themeButton=document.getElementById('themeToggle');
+ const topbar=document.getElementById('topbar');
+ const heroTitle=document.getElementById('heroTitle');
+ const landing=document.getElementById('landing');
  const brandCopy=document.querySelector('.topbrand-copy strong');
- const measureTitle=()=>{const r=heroTitle.getBoundingClientRect(),t=brandCopy.getBoundingClientRect();if(!r.width||!t.width)return;const scale=Math.min(1,t.width/r.width);heroTitle.dataset.dockX=String(t.left-r.left);heroTitle.dataset.dockY=String(t.top-r.top);heroTitle.dataset.dockScale=String(scale)};
- let scrollPending=false,lastScroll=window.scrollY,lastStamp=performance.now(),scrollVelocity=0,marqueeOffsets=[0,0],marqueeLastFrame=performance.now();
- const updateScroll=()=>{const now=performance.now(),dt=Math.max(1,now-lastStamp),dy=window.scrollY-lastScroll;scrollVelocity=dy/dt*1000;lastScroll=window.scrollY;lastStamp=now;const progress=Math.min(1,Math.max(0,window.scrollY/Math.max(1,landing.offsetHeight*.62)));root.style.setProperty('--scroll-progress',progress.toFixed(3));root.style.setProperty('--hero-progress',progress.toFixed(3));topbar.classList.toggle('scrolled',window.scrollY>24);const p=Math.min(1,Math.max(0,window.scrollY/Math.max(1,landing.offsetHeight*.48)));heroTitle.style.setProperty('--dock-x',(Number(heroTitle.dataset.dockX||0)*p)+'px');heroTitle.style.setProperty('--dock-y',((Number(heroTitle.dataset.dockY||0)+window.scrollY)*p)+'px');const s=Number(heroTitle.dataset.dockScale||1);heroTitle.style.setProperty('--dock-scale',(1-(1-s)*p).toFixed(4));scrollPending=false};
-  const onScroll=()=>{if(scrollPending)return;scrollPending=true;requestAnimationFrame(updateScroll)};window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',()=>{measureTitle();updateScroll()},{passive:true});measureTitle();updateScroll();
-  const marqueeTracks=[...document.querySelectorAll('.hero-marquee .marquee-track')];const runMarquee=now=>{const dt=Math.min(40,now-marqueeLastFrame);marqueeLastFrame=now;const boost=Math.min(4,Math.abs(scrollVelocity)/700),speed=60*(1+boost),dir=scrollVelocity===0?1:Math.sign(scrollVelocity);marqueeTracks.forEach((track,i)=>{const half=track.scrollWidth/2;if(half>0){marqueeOffsets[i]=(marqueeOffsets[i]||0)+(i===0?-1:1)*dir*speed*dt/1000;let x=marqueeOffsets[i]%half;if(x>0)x-=half;track.style.transform='translate3d('+x+'px,0,0)'}});scrollVelocity*=Math.pow(.94,dt/16.67);requestAnimationFrame(runMarquee)};if(!reduced)requestAnimationFrame(runMarquee);
-  if(!reduced&&fine){let pending=false;window.addEventListener('pointermove',event=>{if(pending)return;pending=true;requestAnimationFrame(()=>{root.style.setProperty('--mx',event.clientX+'px');root.style.setProperty('--my',event.clientY+'px');pending=false})},{passive:true});
-  const panels=[...document.querySelectorAll('.panel')];const updateGlow=(el,event,xVar,yVar,strengthVar,radius)=>{const r=el.getBoundingClientRect(),x=event.clientX-r.left,y=event.clientY-r.top,dx=Math.max(r.left-event.clientX,0,event.clientX-r.right),dy=Math.max(r.top-event.clientY,0,event.clientY-r.bottom),distance=Math.hypot(dx,dy),strength=Math.max(0,1-distance/radius);el.style.setProperty(xVar,x+'px');el.style.setProperty(yVar,y+'px');el.style.setProperty(strengthVar,strength.toFixed(3))};const cards=[...document.querySelectorAll('.cosmetic')];const itemObserver=new MutationObserver(()=>cards.splice(0,cards.length,...document.querySelectorAll('.cosmetic')));itemObserver.observe(document.getElementById('items'),{childList:true});window.addEventListener('pointermove',event=>{for(const panel of panels)updateGlow(panel,event,'--card-x','--card-y','--light-strength',290);for(const card of cards)updateGlow(card,event,'--item-x','--item-y','--item-glow',190)},{passive:true});
+ const stored=(()=>{try{return localStorage.getItem('lunar-viewer-theme')}catch{return null}})();
+ const setTheme=theme=>{
+   root.dataset.theme=theme;
+   themeButton.setAttribute('aria-checked',String(theme==='light'));
+   themeButton.setAttribute('aria-label',theme==='light'?'Switch to dark mode':'Switch to light mode');
+   const meta=document.querySelector('meta[name="theme-color"]');
+   if(meta)meta.content=theme==='light'?'#f1f5fb':'#080c17';
+ };
+ setTheme(stored==='light'?'light':'dark');
+ themeButton.addEventListener('click',()=>{
+   const next=root.dataset.theme==='dark'?'light':'dark';
+   setTheme(next);
+   try{localStorage.setItem('lunar-viewer-theme',next)}catch{}
+ });
+
+ // Keep the actual H1 visible and animate it into the brand slot as the hero scrolls away.
+ let dock={x:0,y:0,scale:1};
+ const measureDock=()=>{
+   const old=heroTitle.style.transform;
+   heroTitle.style.transform='none';
+   const titleRect=heroTitle.getBoundingClientRect();
+   const targetRect=brandCopy.getBoundingClientRect();
+   if(titleRect.width>0&&targetRect.width>0){
+     dock={x:targetRect.left-titleRect.left,y:targetRect.top-titleRect.top,
+       scale:Math.min(1,targetRect.width/titleRect.width)};
+   }
+   heroTitle.style.transform=old;
+   renderDock();
+ };
+ const renderDock=()=>{
+   const y=window.scrollY||0;
+   const progress=Math.min(1,Math.max(0,y/Math.max(1,landing.offsetHeight*.52)));
+   root.style.setProperty('--hero-progress',progress.toFixed(4));
+   root.style.setProperty('--scroll-progress',progress.toFixed(4));
+   topbar.classList.toggle('scrolled',y>18);
+   const eased=progress*progress*(3-2*progress);
+   heroTitle.style.transform=`translate3d(${dock.x*eased}px,${(dock.y+y)*eased}px,0) scale(${1-(1-dock.scale)*eased})`;
+ };
+ let scrollFrame=0;
+ const onScroll=()=>{
+   if(scrollFrame)return;
+   scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;renderDock()});
+ };
+ window.addEventListener('scroll',onScroll,{passive:true});
+ window.addEventListener('resize',()=>{measureDock();renderDock()},{passive:true});
+ measureDock();renderDock();
+ if(document.fonts?.ready)document.fonts.ready.then(()=>{measureDock();renderDock()});
+
+ // Dual, counter-moving ribbons react to scroll velocity; both remain visible on mobile.
+ const tracks=[...document.querySelectorAll('.hero-marquee .marquee-track')];
+ let offsets=tracks.map(()=>0),last=performance.now(),lastY=window.scrollY,velocity=0;
+ const sampleScroll=()=>{
+   const now=performance.now(),dt=Math.max(1,now-last),dy=window.scrollY-lastY;
+   velocity=dy/dt*1000;lastY=window.scrollY;last=now;
+ };
+ window.addEventListener('scroll',sampleScroll,{passive:true});
+ const runMarquee=now=>{
+   const dt=Math.min(40,now-(runMarquee.last||now));runMarquee.last=now;
+   const speed=54*(1+Math.min(3.5,Math.abs(velocity)/650));
+   tracks.forEach((track,i)=>{
+     const half=track.scrollWidth/2;
+     if(half>0){
+       offsets[i]+=(i===0?-1:1)*speed*dt/1000;
+       const x=((offsets[i]%half)+half)%half;
+       track.style.transform=`translate3d(${-x}px,0,0)`;
+     }
+   });
+   velocity*=Math.pow(.93,dt/16.67);
+   if(!reduced)requestAnimationFrame(runMarquee);
+ };
+ if(!reduced)requestAnimationFrame(runMarquee);
+
+ // Desktop-only cursor spotlight and proximity-lit card borders are retained.
+ if(fine&&!reduced){
+   let pending=false,lastPointer=null;
+   const panels=[...document.querySelectorAll('.panel')];
+   const updateGlow=(el,event,xVar,yVar,strengthVar,radius)=>{
+     const r=el.getBoundingClientRect();
+     const x=event.clientX-r.left,y=event.clientY-r.top;
+     const dx=Math.max(r.left-event.clientX,0,event.clientX-r.right);
+     const dy=Math.max(r.top-event.clientY,0,event.clientY-r.bottom);
+     const strength=Math.max(0,1-Math.hypot(dx,dy)/radius);
+     el.style.setProperty(xVar,x+'px');el.style.setProperty(yVar,y+'px');
+     el.style.setProperty(strengthVar,strength.toFixed(3));
+   };
+   const updatePointer=event=>{
+     lastPointer=event;
+     if(pending)return;
+     pending=true;
+     requestAnimationFrame(()=>{
+       if(lastPointer){
+         root.style.setProperty('--mx',lastPointer.clientX+'px');
+         root.style.setProperty('--my',lastPointer.clientY+'px');
+         panels.forEach(el=>updateGlow(el,lastPointer,'--card-x','--card-y','--light-strength',320));
+         document.querySelectorAll('.cosmetic').forEach(el=>updateGlow(el,lastPointer,'--item-x','--item-y','--item-glow',210));
+       }
+       pending=false;
+     });
+   };
+   window.addEventListener('pointermove',updatePointer,{passive:true});
+   const itemObserver=new MutationObserver(()=>{if(lastPointer)updatePointer(lastPointer)});
+   itemObserver.observe(document.getElementById('items'),{childList:true,subtree:true});
  }
- const reveal=[...document.querySelectorAll('[data-reveal]')];reveal.forEach((el,i)=>el.style.setProperty('--reveal-delay',Math.min(i*90,450)+'ms'));
- if(!reduced&&'IntersectionObserver'in window){root.classList.add('reveal-ready');const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-visible');observer.unobserve(e.target)}}),{threshold:.08,rootMargin:'0px 0px -25px 0px'});reveal.forEach(el=>observer.observe(el))}else reveal.forEach(el=>el.classList.add('is-visible'));
+
+ const reveal=[...document.querySelectorAll('[data-reveal]')];
+ reveal.forEach((el,i)=>el.style.setProperty('--reveal-delay',Math.min(i*85,425)+'ms'));
+ if(!reduced&&'IntersectionObserver'in window){
+   root.classList.add('reveal-ready');
+   const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+     if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target)}
+   }),{threshold:.08,rootMargin:'0px 0px -24px 0px'});
+   reveal.forEach(el=>observer.observe(el));
+ }else reveal.forEach(el=>el.classList.add('is-visible'));
 })();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
