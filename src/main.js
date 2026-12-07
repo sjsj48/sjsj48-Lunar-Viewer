@@ -13,7 +13,7 @@ let appearanceItems = [];
 let visibleIds = new Set();
 let playerRecord;
 let renderSequence = 0;
-let modelCheckPromise;
+let modelCheckResults = new Map();
 let failedModelReasons = new Map();
 
 // Create the WebGL renderer on first use rather than during module evaluation.
@@ -177,19 +177,22 @@ async function resolveWearables(items) {
     .filter(item => item && item.render === '3d' && item.category !== 'emotes');
   // Probe each model once so CDN/format failures are visible instead of silently disappearing
   // inside the upstream dressPlayer loader.
-  modelCheckPromise ??= (async () => {
-    const results = await Promise.all(catalogItems.map(async item => {
+  await Promise.all(catalogItems.map(async item => {
+    const id = String(item.id);
+    if (modelCheckResults.has(id)) return;
+    const check = (async () => {
       try {
         const test = await lunarProvider.loadModel(item, { raw: true, slim: false });
         test.dispose?.();
-        return [String(item.id), null];
+        return null;
       } catch (error) {
-        return [String(item.id), error?.message || String(error)];
+        return error?.message || String(error);
       }
-    }));
-    failedModelReasons = new Map(results.filter(([, reason]) => reason).map(([id, reason]) => [id, reason]));
-  })();
-  await modelCheckPromise;
+    })();
+    modelCheckResults.set(id, check);
+    const reason = await check;
+    if (reason) failedModelReasons.set(id, reason);
+  }));
   const resolved = catalogItems.filter(item => !failedModelReasons.has(String(item.id)));
   return {
     resolved,
