@@ -68,4 +68,4 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
-# Trigger a clean Pages run with a fresh artifact namespace after retry left duplicate artifacts.
+# Publish the refreshed Lunar hero, CJK pixel typography, fixed title dock, and interactive theme controls.
