@@ -1,33 +1,242 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lunar Cosmetic Viewer</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070b16">
+<title>Lunar Cosmetic Viewer · Community 3D Preview</title>
 <style>
-:root{color-scheme:dark;--bg:#090d18;--panel:#111a2b;--line:#263550;--muted:#91a2bd;--cyan:#6ee7f9;--purple:#a78bfa}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#26365c 0,#10182a 42%,var(--bg) 78%);color:#edf4ff;font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
-.wrap{max-width:1120px;margin:auto;padding:34px 22px 60px}.brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--cyan),var(--purple));display:grid;place-items:center;color:#101729;font-weight:900;font-size:21px}.brand small{display:block;color:var(--muted);letter-spacing:.14em;font-size:10px}.brand strong{font-size:17px;letter-spacing:.04em}
-h1{font-size:clamp(30px,5vw,48px);line-height:1.1;margin:0 0 12px;letter-spacing:-.04em}h1 span{background:linear-gradient(90deg,var(--cyan),#c4b5fd);background-clip:text;color:transparent}.intro{color:var(--muted);max-width:650px;margin:0 0 26px}
-.search{display:flex;gap:10px;padding:10px;background:#111b2d;border:1px solid var(--line);border-radius:17px;max-width:760px;box-shadow:0 18px 55px #0005}.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:9px 10px;font-size:16px}.search button{border:0;border-radius:11px;padding:0 22px;background:linear-gradient(110deg,#67d9ec,#a78bfa);color:#101729;font-weight:800;cursor:pointer}.search button:disabled{opacity:.55;cursor:wait}
-.hint{font-size:12px;color:var(--muted);margin:9px 4px 26px}.layout{display:grid;grid-template-columns:minmax(270px,.9fr) minmax(0,1.1fr);gap:18px}.panel{background:linear-gradient(145deg,#151f33ed,#0e1626ed);border:1px solid var(--line);border-radius:20px;overflow:hidden;min-height:310px}.panel-head{padding:17px 19px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.panel-head b{font-size:13px;letter-spacing:.08em}.tag{font-size:11px;color:var(--cyan);border:1px solid #397184;border-radius:99px;padding:3px 9px}
-.preview{height:370px;display:grid;place-items:center;position:relative;background:radial-gradient(ellipse at center,#263653 0,#131e32 48%,#0e1727 78%)}.preview canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.preview .empty{position:absolute;z-index:1;pointer-events:none}.empty{color:#8293ae;text-align:center;padding:30px}.empty .symbol{font-size:42px;margin-bottom:8px}.status{padding:12px 18px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
-.profile{display:flex;align-items:center;gap:12px;padding:16px 19px}.avatar{width:42px;height:42px;border-radius:11px;background:#24334e;image-rendering:pixelated}.profile strong{display:block}.profile small{color:var(--muted)}
-.cosmetics{padding:16px 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-height:410px;overflow:auto}.cosmetic{border:1px solid #263650;background:#111c2e;border-radius:12px;padding:12px;min-width:0}.cosmetic b{font-size:13px;display:block;overflow-wrap:anywhere}.cosmetic small{color:var(--muted);font-size:11px}.cosmetic .id{color:#7dd3fc;font-variant-numeric:tabular-nums}
-.advanced{display:block;margin:16px 0 0;padding:15px 17px;border:1px solid #397184;border-radius:14px;background:linear-gradient(110deg,#12283a,#211d3c);color:#eaf6ff;text-decoration:none}.advanced b{display:block;color:#83e8f6;margin-bottom:3px}.advanced small{color:#a9b8d0}.notice{margin-top:18px;padding:14px 16px;border:1px solid #594b79;background:#201b35;border-radius:14px;color:#c9c2df;font-size:12px}.notice b{color:#e9ddff}.footer{margin-top:24px;color:#667995;font-size:11px;text-align:center}
-@media(max-width:760px){.layout{grid-template-columns:1fr}.preview{height:330px}.wrap{padding:24px 14px 45px}.search button{padding:0 14px}.cosmetics{max-height:360px}}
+:root{
+  color-scheme:dark;
+  --bg:#070b16;--panel:rgba(17,25,44,.62);--line:rgba(151,178,225,.17);
+  --muted:#92a3c2;--cyan:#70e6f7;--violet:#a88bff;--pink:#db9bff;
+  --mx:50vw;--my:35vh;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{min-height:100%;scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;overflow-x:hidden;color:#eef4ff;
+  background:
+    radial-gradient(ellipse at 50% -18%,rgba(50,80,145,.38),transparent 52%),
+    radial-gradient(ellipse at 100% 80%,rgba(105,66,174,.13),transparent 45%),
+    var(--bg);
+  font:15px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  isolation:isolate;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(520px circle at var(--mx) var(--my),rgba(91,205,255,.13),rgba(126,101,255,.07) 34%,transparent 72%);
+  transition:background .08s linear;
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.17;
+  background-image:linear-gradient(rgba(137,169,224,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(137,169,224,.08) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:linear-gradient(to bottom,black,transparent 82%);
+}
+button,input{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.42;cursor:not-allowed!important;filter:saturate(.55)}
+button:focus-visible,input:focus-visible{outline:2px solid rgba(112,230,247,.85);outline-offset:3px}
+.wrap{width:min(1200px,100%);margin:0 auto;padding:34px 24px 54px}
+.glass{
+  background:linear-gradient(145deg,rgba(26,39,66,.74),rgba(10,17,32,.62));
+  border:1px solid var(--line);
+  box-shadow:0 22px 80px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.055);
+  -webkit-backdrop-filter:blur(22px) saturate(140%);
+  backdrop-filter:blur(22px) saturate(140%);
+}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:38px}
+.brand-lockup{display:flex;align-items:center;gap:13px}
+.logo{
+  width:46px;height:46px;border-radius:15px;display:grid;place-items:center;
+  color:#07111e;font-size:23px;font-weight:950;
+  background:linear-gradient(135deg,var(--cyan),#91bbff 52%,var(--violet));
+  box-shadow:0 0 34px rgba(112,230,247,.22);
+}
+.brand strong{display:block;font-size:14px;letter-spacing:.13em}
+.brand small{display:block;color:#7f91b1;font-size:9px;letter-spacing:.24em;margin-top:2px}
+.version{padding:6px 11px;border:1px solid rgba(112,230,247,.2);border-radius:99px;color:#a9dce9;background:rgba(66,157,185,.08);font-size:10px;letter-spacing:.14em}
+.hero{margin-bottom:27px}
+.eyebrow{display:flex;align-items:center;gap:9px;color:#9db1d2;font-size:10px;letter-spacing:.22em;text-transform:uppercase;margin-bottom:12px}
+.eyebrow::before{content:"";width:24px;height:1px;background:linear-gradient(90deg,var(--cyan),transparent)}
+h1{font-size:clamp(36px,6.1vw,66px);line-height:1.03;letter-spacing:-.055em;margin:0 0 15px;font-weight:790}
+h1 span{
+  background:linear-gradient(100deg,#77e9f7 0%,#a8c6ff 28%,#c4a4ff 56%,#74e4ee 80%,#a8c6ff 100%);
+  background-size:260% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;
+  animation:gradientFlow 7s ease-in-out infinite;
+  filter:drop-shadow(0 0 18px rgba(117,192,255,.12));
+}
+@keyframes gradientFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.intro{max-width:690px;margin:0;color:#99aaca;font-size:14px}
+.search{
+  display:flex;align-items:center;gap:10px;padding:9px;max-width:790px;margin:24px 0 9px;
+  border-radius:19px;
+}
+.search input{
+  flex:1;min-width:0;background:transparent;border:0;color:#f4f8ff;outline:0;
+  padding:12px 14px;font-size:15px;
+}
+.search input::placeholder{color:#7183a4}
+.search button,.primary-btn{
+  border:0;border-radius:13px;padding:11px 19px;font-weight:780;color:#071522;
+  background:linear-gradient(110deg,#70e6f7,#a7baff 55%,#bd9cff);
+  box-shadow:0 8px 28px rgba(95,182,223,.16);transition:transform .2s,filter .2s,box-shadow .2s;
+}
+.search button:hover,.primary-btn:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 12px 36px rgba(95,182,223,.25)}
+.hint{font-size:11px;color:#7184a6;margin:10px 4px 25px}
+.layout{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);gap:18px;align-items:stretch}
+.panel{border-radius:22px;overflow:hidden;min-width:0;min-height:340px;position:relative}
+.panel::before{content:"";position:absolute;inset:0 18% auto;height:1px;background:linear-gradient(90deg,transparent,rgba(140,217,255,.4),transparent);pointer-events:none}
+.panel-head{position:relative;padding:17px 19px;min-height:63px;border-bottom:1px solid rgba(151,178,225,.12);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.panel-head>b{font-size:11px;letter-spacing:.16em;color:#d6e2f8}
+.tag{font-size:9px;letter-spacing:.1em;color:#89e8f5;border:1px solid rgba(112,230,247,.24);border-radius:99px;padding:4px 9px;background:rgba(69,168,190,.07);white-space:nowrap}
+.preview{
+  height:380px;display:grid;place-items:center;position:relative;overflow:hidden;
+  background:
+   radial-gradient(ellipse at 50% 42%,rgba(84,118,178,.24),transparent 55%),
+   linear-gradient(145deg,rgba(15,25,45,.46),rgba(8,14,27,.55));
+}
+.preview::after{content:"";position:absolute;inset:12px;border:1px solid rgba(160,195,239,.06);border-radius:13px;pointer-events:none}
+.preview canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
+.preview .empty{position:absolute;z-index:2;pointer-events:none}
+.empty{color:#8193b4;text-align:center;padding:30px;font-size:12px}
+.empty .symbol{font-size:42px;margin-bottom:8px;color:#8ddff0;text-shadow:0 0 24px rgba(112,230,247,.3)}
+.status{padding:12px 17px;color:#91a4c4;font-size:11px;border-top:1px solid rgba(151,178,225,.12);min-height:43px}
+.profile{display:flex;align-items:center;gap:12px;padding:15px 18px;background:rgba(255,255,255,.018)}
+.avatar{width:43px;height:43px;border-radius:12px;background:#24334e;image-rendering:pixelated;border:1px solid rgba(255,255,255,.14)}
+.profile strong{display:block;font-size:13px}.profile small{display:block;color:#8195b8;font-size:10px;overflow-wrap:anywhere}
+.cosmetic-actions{padding:11px 17px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid rgba(151,178,225,.12)}
+.soft-btn{
+  color:#c4d4ef;background:rgba(132,158,203,.09);border:1px solid rgba(160,186,230,.17);
+  border-radius:10px;padding:6px 11px;font-size:10px;transition:background .2s,border-color .2s,transform .2s;
+}
+.soft-btn:hover{background:rgba(111,218,239,.12);border-color:rgba(112,230,247,.36);transform:translateY(-1px)}
+.cosmetic-actions small{color:#7d90b1;font-size:10px;flex:1 1 150px}
+.cosmetics{padding:15px 17px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-height:420px;overflow:auto}
+.cosmetic{border:1px solid rgba(151,178,225,.12)!important;background:rgba(6,14,28,.34)!important;border-radius:13px;padding:11px;min-width:0;transition:border-color .2s,background .2s,transform .2s}
+.cosmetic:hover{border-color:rgba(112,230,247,.35)!important;background:rgba(62,139,162,.09)!important;transform:translateY(-1px)}
+.cosmetic b{font-size:11px;display:block;overflow-wrap:anywhere;color:#e2ecfc}
+.cosmetic small{color:#8094b7;font-size:9px}.cosmetic input{accent-color:#79ddec;margin-top:2px}
+.control-label{display:inline-flex;align-items:center;gap:6px;color:#aebfdd;font-size:10px;white-space:nowrap;padding:5px 7px;border:1px solid rgba(151,178,225,.15);background:rgba(5,12,25,.22);border-radius:9px}
+.control-label input{accent-color:#85e9f5}
+.preview-controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.export-btn{border:1px solid rgba(112,230,247,.24);background:rgba(61,146,170,.1);color:#9cecf6;border-radius:9px;padding:5px 10px;font-size:10px}
+.export-btn.purple{border-color:rgba(183,147,255,.25);background:rgba(121,84,184,.13);color:#d8c8ff}
+.notice{margin-top:18px;padding:15px 17px;border-radius:17px;color:#aabada;font-size:11px}
+.notice b{color:#d7c9ff}
+.footer{margin-top:25px;color:#607293;font-size:10px;text-align:center;letter-spacing:.06em}
+[data-reveal]{opacity:1;transform:none}
+.reveal-ready [data-reveal]{opacity:0;transform:translateY(22px) scale(.99);transition:opacity .72s ease,transform .72s cubic-bezier(.2,.7,.2,1);transition-delay:var(--reveal-delay,0ms)}
+.reveal-ready [data-reveal].is-visible{opacity:1;transform:translateY(0) scale(1)}
+@media(max-width:820px){
+ .layout{grid-template-columns:1fr}.preview{height:350px}.panel{min-height:0}
+ .wrap{padding:27px 16px 42px}.brand{margin-bottom:30px}
+}
+@media(max-width:560px){
+ .wrap{padding:22px 12px 34px}h1{font-size:39px}
+ .brand{margin-bottom:26px}.version{font-size:8px}
+ .search{padding:7px;border-radius:15px}.search input{padding:10px 8px;font-size:13px}.search button{padding:10px 12px;font-size:11px}
+ .panel-head{align-items:flex-start;flex-direction:column}.panel-head .right-tools{width:100%;justify-content:space-between}
+ .preview{height:330px}.cosmetics{grid-template-columns:1fr;max-height:360px}
+}
+@media(hover:none),(pointer:coarse){body::before{background:radial-gradient(500px circle at 50% 26%,rgba(91,205,255,.08),transparent 72%)}}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+ .reveal-ready [data-reveal]{opacity:1;transform:none}
+}
 </style>
 </head>
-<body><main class="wrap">
-<header class="brand"><div class="logo">L</div><div><strong>LUNAR COSMETIC VIEWER</strong><small>COMMUNITY 3D PREVIEW</small></div></header>
-<h1>Explore your <span>Lunar style.</span></h1>
-<p class="intro">输入 Minecraft Java 玩家名或 UUID，查询 Lunar Client 外观数据，并预览玩家皮肤与已装备饰品信息。</p>
-<form class="search" id="lookup"><input id="player" autocomplete="off" placeholder="输入 Minecraft ID / UUID，例如 Notch" required><button id="go">查询玩家 ↗</button></form>
-<div class="hint">支持 Java 玩家名或 UUID · 查询结果取决于 Mojang 与 Lunar API 的可访问性</div>
-<div class="layout">
-<section class="panel"><div class="panel-head"><b>3D PLAYER PREVIEW</b><div style="display:flex;align-items:center;gap:8px"><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><label style="font-size:11px;color:#b9c9df;display:flex;align-items:center;gap:4px"><input id="autorotate" type="checkbox" checked> 自动旋转</label><button id="export" type="button" disabled style="border:1px solid #397184;background:#12283a;color:#83e8f6;border-radius:9px;padding:5px 10px;font-size:11px">PNG</button><button id="exportgif" type="button" disabled style="border:1px solid #66528e;background:#211d3c;color:#d9ccff;border-radius:9px;padding:5px 10px;font-size:11px">GIF</button></div><span class="tag" id="viewtag">等待查询</span></div></div><div class="preview"><div class="empty" id="placeholder"><div class="symbol">◇</div>输入玩家 ID 开始预览</div></div><div class="status" id="playerstatus">拖动旋转 · 滚轮缩放（加载成功后）</div></section>
-<section class="panel"><div class="panel-head"><b>LUNAR EQUIPPED COSMETICS</b><span class="tag" id="count">0 ITEMS</span></div><div class="profile" id="profile" hidden><img class="avatar" id="head" alt=""><div><strong id="pname"></strong><small id="puuid"></small></div></div><div style="padding:10px 18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)"><button id="allOn" type="button" style="border:1px solid #397184;background:#12283a;color:#83e8f6;border-radius:8px;padding:6px 10px;font-size:11px">全部开启</button><button id="allOff" type="button" style="border:1px solid #66528e;background:#211d3c;color:#d9ccff;border-radius:8px;padding:6px 10px;font-size:11px">仅官方外观</button><small style="color:var(--muted)">关闭全部 Lunar 饰品，只保留 Mojang 皮肤及账号已装备的官方披风</small></div><div class="cosmetics" id="items"><div class="empty" style="grid-column:1/-1">饰品数据将在查询后显示</div></div><div class="status" id="apiStatus">尚未连接 Lunar Appearance API</div></section>
-</div>
-<div class="notice"><b>渲染说明：</b>饰品通过 Lunar CDN 的公开模型、纹理和骨骼数据加载；并非简单贴图。部分不具备 3D 模型的外观不会被强行伪装成 3D 饰品。</div>
-<div class="footer">Unofficial community project · Not affiliated with Lunar Client or Mojang</div>
+<body>
+<main class="wrap">
+  <header class="brand" data-reveal>
+    <div class="brand-lockup"><div class="logo">L</div><div><strong>LUNAR COSMETIC VIEWER</strong><small>COMMUNITY 3D PREVIEW SYSTEM</small></div></div>
+    <span class="version">LUNAR STYLE / 3D LAB</span>
+  </header>
+
+  <section class="hero" data-reveal>
+    <div class="eyebrow">PLAYER IDENTITY · LIVE COSMETIC RENDER</div>
+    <h1>Explore your <span>Lunar style.</span></h1>
+    <p class="intro">输入 Minecraft Java 玩家名或 UUID，读取 Lunar Client 装备，并在实时 3D 预览中切换饰品、官方披风与动作。</p>
+  </section>
+
+  <form class="search glass" id="lookup" data-reveal>
+    <input id="player" autocomplete="off" placeholder="输入 Minecraft ID / UUID，例如 Notch" required>
+    <button id="go">查询玩家 <span aria-hidden="true">↗</span></button>
+  </form>
+  <div class="hint" data-reveal>支持 Java 玩家名或 UUID · 鼠标拖动旋转 · 滚轮缩放 · 开启行走可预览披风摆动</div>
+
+  <div class="layout">
+    <section class="panel glass" data-reveal>
+      <div class="panel-head">
+        <b>01 / 3D PLAYER PREVIEW</b>
+        <div class="preview-controls">
+          <label class="control-label"><input id="autorotate" type="checkbox" checked> 自动旋转</label>
+          <label class="control-label"><input id="walking" type="checkbox" disabled> 行走展示</label>
+          <button class="export-btn" id="export" type="button" disabled>导出 PNG</button>
+          <button class="export-btn purple" id="exportgif" type="button" disabled>导出 GIF</button>
+          <span class="tag" id="viewtag">等待查询</span>
+        </div>
+      </div>
+      <div class="preview"><div class="empty" id="placeholder"><div class="symbol">◇</div>输入玩家 ID 开始预览</div></div>
+      <div class="status" id="playerstatus">待机中 · 加载成功后可拖动旋转与缩放</div>
+    </section>
+
+    <section class="panel glass" data-reveal>
+      <div class="panel-head"><b>02 / LUNAR EQUIPPED COSMETICS</b><span class="tag" id="count">0 ITEMS</span></div>
+      <div class="profile" id="profile" hidden><img class="avatar" id="head" alt=""><div><strong id="pname"></strong><small id="puuid"></small></div></div>
+      <div class="cosmetic-actions">
+        <button class="soft-btn" id="allOn" type="button">全部开启</button>
+        <button class="soft-btn" id="allOff" type="button">仅官方外观</button>
+        <small>仅官方外观会隐藏全部 Lunar 饰品，保留 Mojang 皮肤及账号披风</small>
+      </div>
+      <div class="cosmetics" id="items"><div class="empty" style="grid-column:1/-1">饰品数据将在查询后显示</div></div>
+      <div class="status" id="apiStatus">尚未连接 Lunar Appearance API</div>
+    </section>
+  </div>
+
+  <div class="notice glass" data-reveal><b>RENDER NOTES /</b> 饰品通过 Lunar CDN 的公开模型、纹理和骨骼数据加载；官方披风使用 Mojang 纹理和标准披风 UV。部分不具备 3D 模型的外观不会被伪装成 3D 饰品。</div>
+  <footer class="footer" data-reveal>UNOFFICIAL COMMUNITY PROJECT · NOT AFFILIATED WITH LUNAR CLIENT OR MOJANG</footer>
 </main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script><script type="module" src="./src/main.js"></script></body></html>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  if (!reduced && finePointer) {
+    let pending = false;
+    window.addEventListener('pointermove', (event) => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => {
+        root.style.setProperty('--mx', event.clientX + 'px');
+        root.style.setProperty('--my', event.clientY + 'px');
+        pending = false;
+      });
+    }, { passive: true });
+  }
+
+  const revealItems = [...document.querySelectorAll('[data-reveal]')];
+  revealItems.forEach((item, index) => item.style.setProperty('--reveal-delay', Math.min(index * 75, 420) + 'ms'));
+  if (!reduced && 'IntersectionObserver' in window) {
+    root.classList.add('reveal-ready');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
+    revealItems.forEach(item => observer.observe(item));
+  } else {
+    revealItems.forEach(item => item.classList.add('is-visible'));
+  }
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
