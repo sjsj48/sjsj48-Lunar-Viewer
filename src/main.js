@@ -128,7 +128,8 @@ function showItems(items, resolvedIds = new Set()) {
     title.textContent = item.name;
     const meta = document.createElement('small');
     meta.textContent = item.type + ' · ID ' + (item.id || '—') +
-      (resolvedIds.has(String(item.id)) ? ' · 可预览' : ' · 暂不支持 3D');
+      (resolvedIds.has(String(item.id)) ? ' · 可预览' : failedModelReasons.has(String(item.id)) ? ' · 模型加载失败' : lunarProvider.itemById(String(item.id)) ? ' · 非 3D 外观' : ' · 目录未收录');
+    if (failedModelReasons.has(String(item.id))) meta.title = failedModelReasons.get(String(item.id));
     details.append(title, meta);
     card.append(toggle, details);
     $('items').append(card);
