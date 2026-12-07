@@ -207,14 +207,16 @@ async function getOfficialCapeBitmap(uuid) {
   const key = uuidDash(uuid);
   if (!officialCapeBitmapCache.has(key)) {
     const pending = (async () => {
-      // MCHeads supports CORS and serves the player's current official cape texture.
-      const response = await fetch('https://mc-heads.net/cape/' + encodeURIComponent(key));
+      // Skin Render documents permissive CORS on every image endpoint.
+      // /cape returns the profile's actual equipped Mojang cape, front-on.
+      const url = 'https://skinrender.dev/render/' + encodeURIComponent(key) + '/cape?size=160&default=none';
+      const response = await fetch(url, { mode: 'cors', cache: 'no-store' });
       if (response.status === 404 || response.status === 204) return null;
-      if (!response.ok) throw new Error('官方披风接口 HTTP ' + response.status);
+      if (!response.ok) throw new Error('官方披风图像接口 HTTP ' + response.status);
       const bitmap = await createImageBitmap(await response.blob());
-      if (bitmap.width < 64 || bitmap.height < 32) {
+      if (bitmap.width < 10 || bitmap.height < 16) {
         bitmap.close?.();
-        throw new Error('官方披风纹理尺寸不正确（预期至少 64×32）');
+        throw new Error('官方披风图像尺寸不正确');
       }
       return bitmap;
     })().catch(error => {
@@ -234,8 +236,9 @@ async function attachOfficialCape(model, uuid) {
   canvas.height = 16;
   const context = canvas.getContext('2d');
   if (!context) return false;
-  // The visible outer/back panel in the 64x32 Java cape atlas is x=12, y=1.
-  context.drawImage(bitmap, 12, 1, 10, 16, 0, 0, 10, 16);
+  // The Skin Render cape endpoint returns the front panel only (10x16 ratio).
+  context.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, 10, 16);
+  bitmap.close?.();
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = 'srgb';
   const geometry = new PlaneGeometry(10 / 16, 16 / 16);
