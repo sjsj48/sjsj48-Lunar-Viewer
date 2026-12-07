@@ -380,10 +380,12 @@ async function attachOfficialCape(model, uuid) {
     throw new Error('找不到玩家模型场景，无法挂载官方披风');
   }
   playerScene.add(cape);
+  model.officialCape = cape;
 
   const originalDispose = model.dispose?.bind(model);
   model.dispose = () => {
     playerScene.remove(cape);
+    model.officialCape = null;
     geometry.dispose();
     material.dispose();
     texture.dispose();
