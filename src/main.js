@@ -25,10 +25,10 @@ function uuidDash(value) {
 function parseAppearance(data) {
   const unique = new Map();
   const containerPattern = /cosmetics|cosmeticIds|cosmetic_ids/i;
-  const numericId = value => /^\\d+$/.test(String(value == null ? '' : value));
+  const validId = value => /^[A-Za-z0-9_-]{1,128}$/.test(String(value == null ? '' : value));
 
   function add(idValue, record = {}) {
-    if (!numericId(idValue)) return;
+    if (!validId(idValue)) return;
     if (record.equipped === false || record.visible === false || record.active === false) return;
     const id = String(idValue);
     const name = record.name || record.displayName || record.display_name ||
@@ -52,13 +52,13 @@ function parseAppearance(data) {
       return;
     }
     const id = value.id || value.cosmeticId || value.cosmetic_id;
-    if (id !== undefined && (inCosmetics || value.equipped === true || value.name ||
+    if (id != null && (inCosmetics || value.equipped === true || value.name ||
         value.displayName || value.display_name || value.cosmeticType ||
         value.cosmetic_type || value.category)) add(id, value);
 
     for (const [key, child] of Object.entries(value)) {
       const childIsCosmetics = inCosmetics || containerPattern.test(key);
-      if (childIsCosmetics && numericId(key) &&
+      if (childIsCosmetics && validId(key) &&
           (child === true || child == null || typeof child === 'object')) {
         add(key, child && typeof child === 'object' ? child : {});
       }
