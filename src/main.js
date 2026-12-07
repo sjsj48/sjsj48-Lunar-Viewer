@@ -439,8 +439,9 @@ $('allOn').addEventListener('click', () => {
   }).catch(showRenderError);
 });
 $('allOff').addEventListener('click', () => {
-  visibleIds.clear();
-  resolveWearables(appearanceItems).then(({resolvedIds}) => {
+  resolveWearables(appearanceItems).then(({resolved, resolvedIds}) => {
+    // Keep the player's base skin and Lunar cloak-category items, hide all other cosmetics.
+    visibleIds = new Set(resolved.filter(item => item.category === 'cloak').map(item => String(item.id)));
     showItems(appearanceItems, resolvedIds);
     return applyVisibleCosmetics();
   }).catch(showRenderError);
