@@ -1,0 +1,36 @@
+{
+  "name": "sjsj48-lunar-viewer",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@primeuix/themes": "^3.0.1",
+    "fflate": "^0.8.3",
+    "idb-keyval": "^6.3.0",
+    "primeicons": "^8.0.2",
+    "primevue": "^5.0.2",
+    "three": "^0.186.1",
+    "vue": "^3.5.42",
+    "vue-router": "^5.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "@types/three": "^0.186.0",
+    "@vitejs/plugin-vue": "^6.0.8",
+    "@vitest/browser-playwright": "^5.0.3",
+    "@vitest/coverage-v8": "^5.0.3",
+    "@vue/test-utils": "^2.5.1",
+    "@vue/tsconfig": "^0.9.1",
+    "happy-dom": "^20.14.5",
+    "playwright": "^1.63.0",
+    "typescript": "~6.0.2",
+    "vite": "^8.3.0",
+    "vitest": "^5.0.3",
+    "vue-tsc": "^3.3.11"
+  }
+}
