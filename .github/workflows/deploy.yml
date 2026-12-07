@@ -63,9 +63,12 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+          name: lunar-pages-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Deploy to GitHub Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: lunar-pages-${{ github.run_id }}-${{ github.run_attempt }}
 
 # Publish the refreshed Lunar hero, CJK pixel typography, fixed title dock, and interactive theme controls.
