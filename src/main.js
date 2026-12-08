@@ -84,7 +84,7 @@ function parseAppearance(data) {
 
     for (const [key, child] of Object.entries(value)) {
       const childIsCosmetics = inCosmetics || containerPattern.test(key);
-      if (childIsCosmetics && validId(key) &&
+      if (childIsCosmetics && !containerPattern.test(key) && validId(key) &&
           (child === true || child == null || typeof child === 'object')) {
         add(key, child && typeof child === 'object' ? child : {});
       }
@@ -96,13 +96,27 @@ function parseAppearance(data) {
   return [...unique.values()];
 }
 
+const SLOT_TYPES = [
+  ['wings', /wing/i], ['cape', /cape|cloak/i], ['hat', /hat|head|mask|crown|hair|halo|ear/i],
+  ['face', /glass|goggle|face|eye|bandanna/i], ['back', /back|bag|quiver|tail/i],
+  ['pet', /pet|shoulder|companion/i], ['feet', /shoe|boot|feet|foot/i]
+];
+
+function slotIcon(type) {
+  const slot = document.createElement('span');
+  slot.className = 'slot';
+  slot.dataset.slot = SLOT_TYPES.find(([, pattern]) => pattern.test(type))?.[0] ?? 'other';
+  slot.setAttribute('aria-hidden', 'true');
+  slot.append(Object.assign(document.createElement('i'), { className: 'px' }));
+  return slot;
+}
+
 function showItems(items, resolvedIds = new Set()) {
   $('count').textContent = items.length + ' cosmetics';
   $('items').replaceChildren();
   if (!items.length) {
     const empty = document.createElement('div');
     empty.className = 'empty';
-    empty.style.gridColumn = '1/-1';
     empty.textContent = 'No equipped Lunar cosmetics were detected.';
     $('items').append(empty);
     return;
@@ -110,9 +124,6 @@ function showItems(items, resolvedIds = new Set()) {
   for (const item of items) {
     const card = document.createElement('label');
     card.className = 'cosmetic';
-    card.style.display = 'flex';
-    card.style.alignItems = 'flex-start';
-    card.style.gap = '9px';
     card.style.cursor = resolvedIds.has(String(item.id)) ? 'pointer' : 'not-allowed';
     const toggle = document.createElement('input');
     toggle.type = 'checkbox';
@@ -133,7 +144,7 @@ function showItems(items, resolvedIds = new Set()) {
       (resolvedIds.has(String(item.id)) ? ' · Ready' : failedModelReasons.has(String(item.id)) ? ' · Model failed to load' : lunarProvider.itemById(String(item.id)) ? ' · Not a 3D appearance' : ' · Not in catalog');
     if (failedModelReasons.has(String(item.id))) meta.title = failedModelReasons.get(String(item.id));
     details.append(title, meta);
-    card.append(toggle, details);
+    card.append(slotIcon(item.type), details, toggle);
     $('items').append(card);
   }
 }
@@ -447,6 +458,8 @@ async function renderOutfit(player, items) {
     const catalogItem = catalogItems.get(String(item.id));
     return catalogItem ? { ...item, name: catalogItem.name, type: catalogItem.category } : item;
   });
+  // Keep the catalog names and types, so "Show all" and "Skin and cape only" don't lose them.
+  appearanceItems = displayItems;
   visibleIds = new Set(resolved.map(item => String(item.id)));
   showItems(displayItems, resolvedIds);
   $('allOn').disabled = resolved.length === 0;
@@ -505,7 +518,6 @@ $('lookup').addEventListener('submit', async (event) => {
     if (!$('items').children.length) {
       const empty = document.createElement('div');
       empty.className = 'empty';
-      empty.style.gridColumn = '1/-1';
       empty.textContent = error.message;
       $('items').append(empty);
     }
