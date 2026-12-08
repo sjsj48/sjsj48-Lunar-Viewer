@@ -23,13 +23,13 @@ const officialCapeBitmapCache = new Map();
 function ensureViewer() {
   if (viewer) return viewer;
   try {
-    if (!previewHost) throw new Error('找不到 3D 预览容器');
+    if (!previewHost) throw new Error('3D preview container not found');
     viewer = new Viewer(previewHost, false);
     viewer.autoRotate = true;
     const canvas = previewHost.querySelector('canvas');
     canvas?.addEventListener('webglcontextlost', (event) => {
       event.preventDefault();
-      $('playerstatus').textContent = 'WebGL 图形上下文已丢失，请刷新页面后重试。';
+      $('playerstatus').textContent = 'The WebGL context was lost. Please refresh the page and try again.';
       $('export').disabled = true;
     });
     viewerInitError = undefined;
@@ -37,7 +37,7 @@ function ensureViewer() {
   } catch (error) {
     viewerInitError = error;
     console.error('Three.js viewer initialization failed', error);
-    throw new Error('3D 渲染器初始化失败：' + (error?.message || String(error)));
+    throw new Error('3D renderer initialization failed: ' + (error?.message || String(error)));
   }
 }
 
@@ -96,13 +96,13 @@ function parseAppearance(data) {
 }
 
 function showItems(items, resolvedIds = new Set()) {
-  $('count').textContent = items.length + ' 件饰品';
+  $('count').textContent = items.length + ' cosmetics';
   $('items').replaceChildren();
   if (!items.length) {
     const empty = document.createElement('div');
     empty.className = 'empty';
     empty.style.gridColumn = '1/-1';
-    empty.textContent = '当前没有识别到已装备的 Lunar 饰品。';
+    empty.textContent = 'No equipped Lunar cosmetics were detected.';
     $('items').append(empty);
     return;
   }
@@ -117,7 +117,7 @@ function showItems(items, resolvedIds = new Set()) {
     toggle.type = 'checkbox';
     toggle.checked = visibleIds.has(String(item.id));
     toggle.disabled = !resolvedIds.has(String(item.id));
-    toggle.setAttribute('aria-label', '显示 ' + item.name);
+    toggle.setAttribute('aria-label', 'Show ' + item.name);
     toggle.addEventListener('change', () => {
       if (toggle.checked) visibleIds.add(String(item.id));
       else visibleIds.delete(String(item.id));
@@ -129,7 +129,7 @@ function showItems(items, resolvedIds = new Set()) {
     title.textContent = item.name;
     const meta = document.createElement('small');
     meta.textContent = item.type + ' · ID ' + (item.id || '—') +
-      (resolvedIds.has(String(item.id)) ? ' · 可预览' : failedModelReasons.has(String(item.id)) ? ' · 模型加载失败' : lunarProvider.itemById(String(item.id)) ? ' · 非 3D 外观' : ' · 目录未收录');
+      (resolvedIds.has(String(item.id)) ? ' · Ready' : failedModelReasons.has(String(item.id)) ? ' · Model failed to load' : lunarProvider.itemById(String(item.id)) ? ' · Not a 3D appearance' : ' · Not in catalog');
     if (failedModelReasons.has(String(item.id))) meta.title = failedModelReasons.get(String(item.id));
     details.append(title, meta);
     card.append(toggle, details);
@@ -138,7 +138,7 @@ function showItems(items, resolvedIds = new Set()) {
 }
 function showRenderError(error) {
   console.error(error);
-  $('playerstatus').textContent = '饰品更新失败：' + (error?.message || String(error));
+  $('playerstatus').textContent = 'Cosmetic update failed: ' + (error?.message || String(error));
 }
 
 async function resolvePlayer(input) {
@@ -146,7 +146,7 @@ async function resolvePlayer(input) {
   const compact = clean.replace(/-/g, '');
   const isUuid = /^[0-9a-f]{32}$/i.test(compact);
   if (!isUuid && !/^[A-Za-z0-9_]{1,16}$/.test(clean)) {
-    throw new Error('请输入有效的 Java 玩家名（1–16 位字母、数字、下划线）或 UUID。');
+    throw new Error('Enter a valid Java username (1–16 letters, numbers, or underscores) or UUID.');
   }
   try {
     const response = await fetch('https://skinrender.dev/api/profile/' + encodeURIComponent(clean));
@@ -159,10 +159,10 @@ async function resolvePlayer(input) {
   }
   if (isUuid) return { uuid: uuidDash(compact), name: clean };
   const response = await fetch('https://api.mojang.com/users/profiles/minecraft/' + encodeURIComponent(clean));
-  if (response.status === 404) throw new Error('找不到正版 Java 玩家：' + clean + '.');
-  if (!response.ok) throw new Error('玩家资料服务暂时不可用（HTTP ' + response.status + '）.');
+  if (response.status === 404) throw new Error('No premium Java player found: ' + clean + '.');
+  if (!response.ok) throw new Error('Player profile service is temporarily unavailable (HTTP ' + response.status + '）.');
   const profile = await response.json();
-  if (!profile.id) throw new Error('Mojang 没有返回玩家 UUID.');
+  if (!profile.id) throw new Error('Mojang did not return a player UUID.');
   return { uuid: uuidDash(profile.id), name: profile.name || clean };
 }
 
@@ -239,7 +239,7 @@ async function fetchMojangCapeBitmap(uuid) {
     'https://skinrender.dev/api/profile/' + encodeURIComponent(uuidDash(uuid)),
     { mode: 'cors', headers: { Accept: 'application/json' }, cache: 'no-store' }
   );
-  if (!response.ok) throw new Error('Skin Render 玩家资料 HTTP ' + response.status);
+  if (!response.ok) throw new Error('Skin Render profile HTTP ' + response.status);
   const profile = await response.json();
   if (!profile.capeHash || !profile.capeUrl) return null;
 
@@ -247,24 +247,24 @@ async function fetchMojangCapeBitmap(uuid) {
   try {
     safeCapeUrl = new URL(profile.capeUrl);
   } catch {
-    throw new Error('Mojang 官方披风 URL 无效');
+    throw new Error('Invalid Mojang official cape URL');
   }
   if (safeCapeUrl.protocol !== 'https:' ||
       safeCapeUrl.hostname !== 'textures.minecraft.net' ||
       !/^\/texture\/[0-9a-f]+$/i.test(safeCapeUrl.pathname) ||
       safeCapeUrl.search || safeCapeUrl.hash) {
-    throw new Error('披风纹理不是来自 Mojang textures.minecraft.net');
+    throw new Error('Cape texture is not hosted by Mojang textures.minecraft.net');
   }
 
   const capeResponse = await fetch(safeCapeUrl.href, { mode: 'cors', cache: 'force-cache' });
-  if (!capeResponse.ok) throw new Error('Mojang 披风纹理 HTTP ' + capeResponse.status);
+  if (!capeResponse.ok) throw new Error('Mojang cape texture HTTP ' + capeResponse.status);
   const bitmap = await createImageBitmap(await capeResponse.blob());
   const validSize = bitmap.width >= 64 && bitmap.height >= 32 &&
     bitmap.width % 32 === 0 && bitmap.height % 32 === 0 &&
     bitmap.width === bitmap.height * 2;
   if (!validSize) {
     bitmap.close?.();
-    throw new Error('Mojang 披风纹理尺寸不符合 64×32 比例');
+    throw new Error('Mojang cape texture dimensions do not match the expected 64×32 ratio');
   }
   return bitmap;
 }
@@ -275,7 +275,7 @@ async function fetchFallbackCapeBitmap(uuid) {
   // treating this fallback as an equipped cape.
   const url = 'https://skinrender.dev/render/' + encodeURIComponent(uuidDash(uuid)) + '/cape?size=16';
   const response = await fetch(url, { mode: 'cors', cache: 'no-store' });
-  if (!response.ok) throw new Error('Skin Render 披风图像 HTTP ' + response.status);
+  if (!response.ok) throw new Error('Skin Render cape image HTTP ' + response.status);
   const front = await createImageBitmap(await response.blob());
   const frontCanvas = document.createElement('canvas');
   frontCanvas.width = front.width;
@@ -283,7 +283,7 @@ async function fetchFallbackCapeBitmap(uuid) {
   const frontContext = frontCanvas.getContext('2d', { willReadFrequently: true });
   if (!frontContext) {
     front.close?.();
-    throw new Error('无法检查备用披风图像');
+    throw new Error('Could not inspect fallback cape image');
   }
   frontContext.drawImage(front, 0, 0);
   const pixels = frontContext.getImageData(0, 0, front.width, front.height).data;
@@ -302,7 +302,7 @@ async function fetchFallbackCapeBitmap(uuid) {
   const context = canvas.getContext('2d');
   if (!context) {
     front.close?.();
-    throw new Error('无法创建标准披风纹理画布');
+    throw new Error('Could not create standard cape texture canvas');
   }
   context.imageSmoothingEnabled = false;
   // Put the 10×16 panel into both broad faces of the standard cape atlas.
@@ -339,7 +339,7 @@ async function attachOfficialCape(model, uuid) {
   const context = canvas.getContext('2d');
   if (!context) {
     bitmap.close?.();
-    throw new Error('无法创建官方披风纹理画布');
+    throw new Error('Could not create official cape texture canvas');
   }
   context.imageSmoothingEnabled = false;
   context.drawImage(bitmap, 0, 0, 64, 32);
@@ -377,7 +377,7 @@ async function attachOfficialCape(model, uuid) {
     geometry.dispose();
     material.dispose();
     texture.dispose();
-    throw new Error('找不到玩家模型场景，无法挂载官方披风');
+    throw new Error('Player model scene not found; cannot attach the official cape');
   }
   playerScene.add(cape);
   model.officialCape = cape;
@@ -397,7 +397,7 @@ async function attachOfficialCape(model, uuid) {
 async function applyVisibleCosmetics() {
   if (!playerRecord) return;
   const sequence = ++renderSequence;
-  $('playerstatus').textContent = '正在更新显示的饰品…';
+  $('playerstatus').textContent = 'Updating visible cosmetics…';
   const { resolved, resolvedIds, failedIds } = await resolveWearables(appearanceItems);
   const selected = resolved.filter(item => visibleIds.has(String(item.id)));
   const model = await lunarProvider.dressPlayer(selected);
@@ -420,17 +420,17 @@ async function applyVisibleCosmetics() {
   viewer.setModel(model);
   currentModel = model;
   $('placeholder').hidden = true;
-  $('viewtag').textContent = '3D 模型已加载';
+  $('viewtag').textContent = '3D model loaded';
   $('export').disabled = false;
   $('exportgif').disabled = false;
   $('walking').disabled = false;
   if ($('walking').checked) viewer.setWalking(true);
   const failedNames = appearanceItems.filter(item => failedModelReasons.has(String(item.id))).map(item => item.name || item.id);
   $('playerstatus').textContent =
-    (selected.length ? '已显示 ' + selected.length + ' 件饰品' : '已显示 base player skin only') +
-    (hasOfficialCape ? ' · 已加载 Mojang 官方披风' : officialCapeError ? ' · 官方披风读取失败：' + officialCapeError : ' · 未检测到 Mojang 官方披风') +
+    (selected.length ? '已Show ' + selected.length + ' cosmetics' : '已Show base player skin only') +
+    (hasOfficialCape ? ' · Mojang official cape loaded' : officialCapeError ? ' · Official cape load failed: ' + officialCapeError : ' · No Mojang official cape detected') +
     ' · Drag to rotate / scroll to zoom' +
-    (failedNames.length ? ' · ' + failedNames.length + ' 件模型加载失败：' + failedNames.slice(0, 4).join(', ') : '');
+    (failedNames.length ? ' · ' + failedNames.length + ' model(s) failed to load: ' + failedNames.slice(0, 4).join(', ') : '');
 
 }
 
@@ -450,7 +450,7 @@ async function renderOutfit(player, items) {
   showItems(displayItems, resolvedIds);
   $('allOn').disabled = resolved.length === 0;
   $('allOff').disabled = false;
-  $('playerstatus').textContent = '正在检测 ' + resolved.length + ' 件可用饰品模型…';
+  $('playerstatus').textContent = 'Checking ' + resolved.length + ' available cosmetic models…';
   await applyVisibleCosmetics();
 }
 
@@ -459,11 +459,11 @@ $('lookup').addEventListener('submit', async (event) => {
   const input = $('player').value.trim();
   if (!input) return;
   $('go').disabled = true;
-  $('go').textContent = '查询中…';
-  $('playerstatus').textContent = '正在查询玩家…';
-  $('apiStatus').textContent = '正在请求 Lunar Appearance API…';
+  $('go').textContent = 'Searching…';
+  $('playerstatus').textContent = 'Looking up player…';
+  $('apiStatus').textContent = 'Requesting the Lunar Appearance API…';
   $('placeholder').hidden = false;
-  $('placeholder').textContent = '正在加载玩家数据…';
+  $('placeholder').textContent = 'Loading player data…';
   $('export').disabled = true;
   $('exportgif').disabled = true;
   $('walking').checked = false;
@@ -482,23 +482,23 @@ $('lookup').addEventListener('submit', async (event) => {
     $('head').src = 'https://crafatar.com/avatars/' + player.uuid + '?size=64&overlay';
     $('profile').hidden = false;
 
-    $('apiStatus').textContent = '玩家身份解析成功，正在读取 Lunar 装备…';
+    $('apiStatus').textContent = 'Player identity resolved. Loading Lunar cosmetics…';
     const response = await fetch(
       'https://api.lunarclientprod.com/v1/user/' + player.uuid + '/appearance',
       { headers: { Accept: 'application/json' } }
     );
-    if (!response.ok) throw new Error('Lunar 外观接口 HTTP ' + response.status);
+    if (!response.ok) throw new Error('Lunar Appearance API HTTP ' + response.status);
     const appearance = await response.json();
     const items = parseAppearance(appearance);
-    $('apiStatus').textContent = '已获取 ' + items.length + ' 条装备记录，正在加载 CDN 模型目录…';
+    $('apiStatus').textContent = 'Loaded ' + items.length + ' cosmetic records. Loading the CDN model catalog…';
     await renderOutfit(player, items);
-    $('apiStatus').textContent = 'Lunar 外观数据与 3D 试穿渲染已完成.';
+    $('apiStatus').textContent = 'Lunar appearance data and 3D try-on are ready.';
   } catch (error) {
     console.error(error);
-    $('apiStatus').textContent = '查询或渲染失败：' + error.message;
-    $('playerstatus').textContent = '本次预览未能完成';
+    $('apiStatus').textContent = 'Lookup or rendering failed: ' + error.message;
+    $('playerstatus').textContent = 'This preview could not be completed';
     $('placeholder').hidden = false;
-    $('placeholder').textContent = '加载失败：' + error.message;
+    $('placeholder').textContent = 'Load failed: ' + error.message;
     $('export').disabled = true;
     $('exportgif').disabled = true;
     if (!$('items').children.length) {
@@ -510,7 +510,7 @@ $('lookup').addEventListener('submit', async (event) => {
     }
   } finally {
     $('go').disabled = false;
-    $('go').textContent = '查询玩家 ↗';
+    $('go').textContent = 'Find Player ↗';
   }
 });
 
@@ -542,7 +542,7 @@ $('export').addEventListener('click', () => {
     output.width = width;
     output.height = height;
     const context = output.getContext('2d');
-    if (!context) throw new Error('无法创建 PNG 画布');
+    if (!context) throw new Error('Could not create PNG canvas');
     const image = context.createImageData(width, height);
     const stride = width * 4;
     for (let y = 0; y < height; y++) {
@@ -551,7 +551,7 @@ $('export').addEventListener('click', () => {
     context.putImageData(image, 0, 0);
     output.toBlob((blob) => {
       if (!blob) {
-        $('playerstatus').textContent = 'PNG 导出失败：浏览器没有返回图像数据.';
+        $('playerstatus').textContent = 'PNG export failed: the browser returned no image data.';
         return;
       }
       const url = URL.createObjectURL(blob);
@@ -560,11 +560,11 @@ $('export').addEventListener('click', () => {
       link.download = 'lunar-' + ($('pname').textContent || 'player') + '.png';
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      $('playerstatus').textContent = 'PNG 图片已生成.';
+      $('playerstatus').textContent = 'PNG image generated.';
     }, 'image/png');
   } catch (error) {
     console.error(error);
-    $('playerstatus').textContent = 'PNG 导出失败：' + error.message;
+    $('playerstatus').textContent = 'PNG export failed: ' + error.message;
   } finally {
     target?.dispose();
   }
@@ -575,7 +575,7 @@ window.addEventListener('beforeunload', () => viewer?.dispose());
 $('exportgif').addEventListener('click', async () => {
   if (!currentModel || !viewer) return;
   if (typeof window.GIF !== 'function') {
-    $('playerstatus').textContent = 'GIF 编码器加载失败，请检查网络后刷新页面重试.';
+    $('playerstatus').textContent = 'GIF encoder failed to load. Check your connection and refresh the page.';
     return;
   }
   const button = $('exportgif');
@@ -586,14 +586,14 @@ $('exportgif').addEventListener('click', async () => {
   const startRotation = currentModel.object.rotation.y;
   let workerUrl = null;
   button.disabled = true;
-  button.textContent = '录制中…';
+  button.textContent = 'Recording…';
   viewer.autoRotate = false;
   // Pause the live walk loop while the export drives deterministic animation frames.
   if (oldWalking) viewer.walking = false;
-  $('playerstatus').textContent = oldWalking ? '正在生成行走动作 GIF（约 4 秒循环）…' : '正在生成 GIF（约 4 秒循环）…';
+  $('playerstatus').textContent = oldWalking ? 'Rendering walking GIF (about a 4-second loop)…' : 'Rendering GIF (about a 4-second loop)…';
   try {
     const workerResponse = await fetch('https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js');
-    if (!workerResponse.ok) throw new Error('GIF 编码工作线程下载失败（HTTP ' + workerResponse.status + '）');
+    if (!workerResponse.ok) throw new Error('GIF worker download failed (HTTP ' + workerResponse.status + '）');
     const workerSource = await workerResponse.text();
     workerUrl = URL.createObjectURL(new Blob([workerSource], { type: 'application/javascript' }));
     const gif = new window.GIF({
@@ -630,10 +630,10 @@ $('exportgif').addEventListener('click', async () => {
     link.download = 'lunar-' + ($('pname').textContent || 'player') + (oldWalking ? '-walk' : '') + '.gif';
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 3000);
-    $('playerstatus').textContent = 'GIF 已生成并开始下载.';
+    $('playerstatus').textContent = 'GIF generated and download started.';
   } catch (error) {
     console.error(error);
-    $('playerstatus').textContent = 'GIF 导出失败：' + (error?.message || String(error));
+    $('playerstatus').textContent = 'GIF export failed: ' + (error?.message || String(error));
   } finally {
     if (workerUrl) URL.revokeObjectURL(workerUrl);
     if (currentModel) currentModel.object.rotation.y = startRotation;
@@ -656,13 +656,13 @@ $('walking').addEventListener('change', (event) => {
   const boneCount = viewer.walkRig?.bones?.length ?? 0;
   if (enabled && boneCount < 4) {
     event.target.checked = false;
-    $('playerstatus').textContent = '当前模型没有完整玩家骨骼，无法播放步行动画.';
+    $('playerstatus').textContent = 'This model has no complete player skeleton, so walking animation is unavailable.';
     return;
   }
   viewer.setWalking(enabled);
   $('playerstatus').textContent = enabled
-    ? '行走展示已开启 · 自然步态与披风前后摆动'
-    : '行走展示已关闭 · 已恢复站立姿势';
+    ? 'Walk mode enabled · natural gait with front-to-back cape sway'
+    : 'Walk mode disabled · standing pose restored';
 });
 $('allOn').addEventListener('click', () => {
   visibleIds = new Set(appearanceItems.map(item => String(item.id)));
