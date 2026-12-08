@@ -417,15 +417,71 @@ html[data-theme="light"] .landing-title{background-image:linear-gradient(105deg,
 html[data-theme="light"] .shooting-star{filter:drop-shadow(0 0 5px rgba(72,119,220,.8))}
 @media(max-width:560px){.meteor-a,.meteor-c,.meteor-e,.meteor-f{display:block}.meteor-b,.meteor-d{display:none}}
 
+
+/* FINAL POLISH — one supplied Minecraft typeface, restored scramble, organic meteors, rounded outline icons */
+@font-face{font-family:MCDisplay;src:url("./fonts/Minecraft-Latin.ttf") format("truetype");font-style:normal;font-weight:100 900;font-display:block}
+*,*::before,*::after{font-family:MCDisplay!important;font-synthesis:none}
+html,body{font-family:MCDisplay!important}
+.landing-title{
+  font-family:MCDisplay!important;
+  font-size:clamp(58px,10.4vw,132px)!important;
+  line-height:1.13!important;
+  letter-spacing:-.035em!important;
+  text-shadow:0 0 18px rgba(124,232,223,.22),0 9px 32px rgba(130,118,225,.2)!important;
+}
+.landing-title.is-scrambling{opacity:1!important;filter:drop-shadow(0 0 20px rgba(124,232,223,.32)) drop-shadow(0 8px 28px rgba(130,118,225,.22))!important}
+@media(max-width:560px){
+ .landing-title{font-size:clamp(48px,11.8vw,72px)!important;line-height:1.16!important;max-width:calc(100vw - 24px)!important}
+}
+/* Smooth, rounded outline icon language across the whole interface. */
+.brandmark{border-radius:14px!important;border-width:1.5px!important}
+.brandmark svg,.theme-switch svg,.query-icon svg,.scroll-arrow svg,.symbol svg{
+ stroke-linecap:round!important;stroke-linejoin:round!important;stroke-width:2.35px!important;
+}
+.brandmark svg{width:30px!important;height:30px!important}
+.theme-switch .switch-icon svg{width:19px;height:19px}
+.query-icon{width:22px;height:22px;border-radius:8px!important}
+.query-icon svg{width:17px;height:17px}
+.scroll-arrow{width:44px;height:44px;border-radius:50%;border-width:1.5px}
+.scroll-arrow svg{width:20px;height:20px}
+.symbol{width:68px;height:68px;border:1.5px solid rgba(130,231,224,.28);border-radius:23px}
+.symbol svg{width:40px;height:40px}
+/* Meteors are independent streaks with tapered, soft layered tails and varied paths. */
+.shooting-star{left:-24%;height:2px;transform-origin:right center;will-change:transform,opacity}
+.shooting-star::before{height:2px;border-radius:999px;background:linear-gradient(90deg,transparent 0%,rgba(107,178,255,.02) 22%,rgba(122,194,255,.18) 54%,rgba(186,229,255,.8) 88%,#fff 100%);box-shadow:0 0 5px 1px rgba(137,209,255,.42),0 0 16px 3px rgba(128,137,255,.18)}
+.shooting-star::after{width:4px;height:4px;right:-2px;top:-1px;box-shadow:0 0 4px 2px #fff,0 0 12px 5px rgba(131,213,255,.75),0 0 24px 8px rgba(155,145,255,.22)}
+.shooting-star i{inset:-9px -22px -9px 18%;filter:blur(9px);opacity:.8}
+.meteor-a{--meteor-y:15%;--meteor-w:190px;--meteor-delay:1.2s;--meteor-duration:17s;--meteor-dy:30vh;--meteor-angle:22deg}
+.meteor-b{--meteor-y:29%;--meteor-w:128px;--meteor-delay:5.4s;--meteor-duration:21s;--meteor-dy:20vh;--meteor-angle:17deg}
+.meteor-c{--meteor-y:48%;--meteor-w:170px;--meteor-delay:8.8s;--meteor-duration:23s;--meteor-dy:34vh;--meteor-angle:25deg}
+.meteor-d{--meteor-y:10%;--meteor-w:112px;--meteor-delay:12.1s;--meteor-duration:19s;--meteor-dy:24vh;--meteor-angle:15deg}
+.meteor-e{--meteor-y:68%;--meteor-w:146px;--meteor-delay:15.3s;--meteor-duration:25s;--meteor-dy:18vh;--meteor-angle:20deg}
+.meteor-f{--meteor-y:39%;--meteor-w:105px;--meteor-delay:18.6s;--meteor-duration:20s;--meteor-dy:28vh;--meteor-angle:27deg}
+.meteor-g{--meteor-y:23%;--meteor-w:138px;--meteor-delay:3.1s;--meteor-duration:24s;--meteor-dy:16vh;--meteor-angle:13deg}
+.meteor-h{--meteor-y:58%;--meteor-w:205px;--meteor-delay:9.7s;--meteor-duration:27s;--meteor-dy:32vh;--meteor-angle:19deg}
+.meteor-i{--meteor-y:78%;--meteor-w:118px;--meteor-delay:13.9s;--meteor-duration:22s;--meteor-dy:15vh;--meteor-angle:16deg}
+.meteor-j{--meteor-y:7%;--meteor-w:155px;--meteor-delay:20.2s;--meteor-duration:26s;--meteor-dy:26vh;--meteor-angle:24deg}
+.meteor-k{--meteor-y:44%;--meteor-w:92px;--meteor-delay:23.4s;--meteor-duration:29s;--meteor-dy:19vh;--meteor-angle:12deg}
+.meteor-l{--meteor-y:84%;--meteor-w:174px;--meteor-delay:26.1s;--meteor-duration:28s;--meteor-dy:23vh;--meteor-angle:21deg}
+@keyframes meteorFlight{
+ 0%,76%,100%{opacity:0;transform:translate3d(0,0,0) rotate(var(--meteor-angle,20deg)) scaleX(.12)}
+ 78%{opacity:.25}
+ 80%{opacity:.95;transform:translate3d(8vw,3vh,0) rotate(var(--meteor-angle,20deg)) scaleX(1)}
+ 86%{opacity:.45}
+ 91%{opacity:0;transform:translate3d(118vw,var(--meteor-dy,24vh),0) rotate(var(--meteor-angle,20deg)) scaleX(.62)}
+}
+@media(max-width:560px){.shooting-star{display:block!important}}
+@media(prefers-reduced-motion:reduce){.shooting-star{animation:none!important;opacity:0!important}}
+
 </style>
 </head>
 <body>
 <header class="topbar" id="topbar">
- <div class="topbrand"><div class="brandmark" aria-label="Lunar mark"><svg viewBox="0 0 40 40" role="img" aria-hidden="true"><path d="M25.8 5.8a14.7 14.7 0 1 0 8.4 25.1A16.6 16.6 0 1 1 25.8 5.8Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="m29.5 5.5 1.5 3.7 3.7 1.5-3.7 1.5-1.5 3.7-1.5-3.7-3.7-1.5 3.7-1.5 1.5-3.7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></div><div class="topbrand-copy"><strong class="mc">Explore Your Lunar Style</strong><small>3D COSMETIC VIEWER</small></div></div>
+ <div class="topbrand"><div class="brandmark" aria-label="Lunar mark"><svg viewBox="0 0 40 40" role="img" aria-hidden="true"><path d="M25.5 6.2a14.1 14.1 0 1 0 8.3 24.1A15.8 15.8 0 1 1 25.5 6.2Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="m29.5 7.5 1.35 3.3 3.3 1.35-3.3 1.35-1.35 3.3-1.35-3.3-3.3-1.35 3.3-1.35 1.35-3.3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="topbrand-copy"><strong class="mc">Explore Your Lunar Style</strong><small>3D COSMETIC VIEWER</small></div></div>
  <button class="theme-switch" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="Switch to light mode"><span class="switch-icon sun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.2v2.2M12 19.6v2.2M2.2 12h2.2M19.6 12h2.2M5.1 5.1l1.6 1.6m10.6 10.6 1.6 1.6m0-13.8-1.6 1.6M6.7 17.3l-1.6 1.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="switch-icon moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.8 15.2A8.4 8.4 0 0 1 8.8 4.2 8.7 8.7 0 1 0 19.8 15.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span><span class="switch-knob"></span></button>
 </header>
 <section class="landing" id="landing" aria-label="Lunar welcome">
- <div class="hero-stars" aria-hidden="true"><span class="nebula nebula-a"></span><span class="nebula nebula-b"></span><span class="star-dust"></span><span class="shooting-star meteor-a"><i></i></span><span class="shooting-star meteor-b"><i></i></span><span class="shooting-star meteor-c"><i></i></span><span class="shooting-star meteor-d"><i></i></span><span class="shooting-star meteor-e"><i></i></span><span class="shooting-star meteor-f"><i></i></span></div>
+ <div class="hero-stars" aria-hidden="true"><span class="nebula nebula-a"></span><span class="nebula nebula-b"></span><span class="star-dust"></span><span class="shooting-star meteor-a"><i></i></span><span class="shooting-star meteor-b"><i></i></span><span class="shooting-star meteor-c"><i></i></span><span class="shooting-star meteor-d"><i></i></span><span class="shooting-star meteor-e"><i></i></span><span class="shooting-star meteor-f"><i></i></span><span class="shooting-star meteor-g"><i></i></span><span class="shooting-star meteor-h"><i></i></span><span class="shooting-star meteor-i"><i></i></span><span class="shooting-star meteor-j"><i></i></span><span class="shooting-star meteor-k"><i></i></span><span class="shooting-star meteor-l"><i></i></span></div>
  <div class="landing-content">
   <div class="hero-title-slot" aria-hidden="true"></div><h1 class="landing-title" id="heroTitle" aria-label="Explore Your Lunar Style">Explore Your Lunar Style</h1>
   <div class="hero-marquee hero-marquee-top" aria-label="Your cosmetics, your style"><div class="marquee-track"><span>YOUR COSMETICS · YOUR STYLE · LUNAR CLIENT · EVERY DETAIL · </span><span aria-hidden="true">YOUR COSMETICS · YOUR STYLE · LUNAR CLIENT · EVERY DETAIL · </span></div></div><div class="hero-marquee hero-marquee-bottom" aria-label="Make your character yours"><div class="marquee-track"><span>MAKE IT YOURS · SHOW EVERY DETAIL · DEFINE YOUR STYLE · </span><span aria-hidden="true">MAKE IT YOURS · SHOW EVERY DETAIL · DEFINE YOUR STYLE · </span></div></div>
@@ -448,7 +504,7 @@ html[data-theme="light"] .shooting-star{filter:drop-shadow(0 0 5px rgba(72,119,2
     <div class="panel-head"><b>02 / EQUIPPED LUNAR COSMETICS</b><span class="tag" id="count">0 cosmetics</span></div>
     <div class="profile" id="profile" hidden><img class="avatar" id="head" alt=""><div><strong id="pname"></strong><small id="puuid"></small></div></div>
     <div class="cosmetic-actions"><button class="soft-btn" id="allOn" type="button">Show All</button><button class="soft-btn" id="allOff" type="button">Skin + Official Cape Only</button><small>Hide Lunar cosmetics and keep the vanilla skin plus the Mojang account cape</small></div>
-    <div class="cosmetics" id="items"><div class="empty" style="grid-column:1/-1">Find Player后将在这里显示饰品</div></div><div class="status" id="apiStatus">Lunar Appearance API not connected</div>
+    <div class="cosmetics" id="items"><div class="empty" style="grid-column:1/-1">Search for a player to see equipped cosmetics here</div></div><div class="status" id="apiStatus">Lunar Appearance API not connected</div>
    </section>
   </div>
   <div class="notice glass" data-reveal><b>RENDERING NOTES /</b> Cosmetics load from public Lunar CDN models, textures, and rigs. Official capes use Mojang textures and standard cape UVs. Non-3D items are never faked as 3D models.</div>
@@ -539,11 +595,11 @@ html[data-theme="light"] .shooting-star{filter:drop-shadow(0 0 5px rgba(72,119,2
      }
      heroTitle.textContent=out;
      if(elapsed<duration)requestAnimationFrame(frame);
-     else heroTitle.textContent=finalTitle;
+     else {heroTitle.textContent=finalTitle;heroTitle.classList.remove('is-scrambling');}
    };
    requestAnimationFrame(frame);
  };
- const startTitle=()=>{if(document.fonts?.check('16px MCDisplay'))runTitleScramble();else document.fonts?.load('16px MCDisplay').then(runTitleScramble).catch(runTitleScramble)};
+ const startTitle=()=>{document.fonts?.load('16px MCDisplay').then(()=>requestAnimationFrame(runTitleScramble)).catch(()=>requestAnimationFrame(runTitleScramble));};
  if(document.fonts?.ready)document.fonts.ready.then(startTitle);else startTitle();
  // Dual ribbons travel in opposite directions and accelerate smoothly with page scroll.
  const tracks=[...document.querySelectorAll('.hero-marquee .marquee-track')];
