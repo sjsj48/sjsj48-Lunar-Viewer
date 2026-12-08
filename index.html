@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080c17">
-<title>Lunar 3D 饰品预览器</title>
+<title>Lunar 3D Cosmetic Viewer</title>
 <style>
 @font-face{font-family:MCDisplay;src:url("./fonts/Minecraft-Latin.ttf") format("truetype");font-style:normal;font-weight:400 900;font-display:swap}
 :root{color-scheme:dark;--bg:#080c17;--text:#edf4ff;--muted:#a8b6cf;--muted2:#8999b5;--line:rgba(164,190,232,.2);--glass1:rgba(24,36,61,.48);--glass2:rgba(9,16,31,.38);--shadow:0 22px 80px rgba(0,0,0,.24);--cyan:#78e8ef;--violet:#ad91ff;--green:#95f0c2;--mx:50vw;--my:30vh;--scroll-progress:0;--hero-progress:0;font-family:MCDisplay,Inter,"Segoe UI","Microsoft YaHei",sans-serif}
@@ -356,42 +356,103 @@ html[data-theme="light"] .landing-title{
 }
 @media(prefers-reduced-motion:reduce){.landing-title{animation:none!important}}
 
+
+/* Final visual pass — exact supplied Minecraft TTF, English-only UI, centered layout. */
+@font-face{font-family:MCDisplay;src:url("./fonts/Minecraft-Latin.ttf") format("truetype");font-style:normal;font-weight:100 900;font-display:swap}
+:root{--dock-x:0px;--dock-y:0px;--dock-scale:1;--hero-title-opacity:1;--brand-title-opacity:0;--mx:50vw;--my:35vh}
+html,body,body *,button,input,textarea,select{font-family:MCDisplay!important;font-synthesis:none}
+body{width:100%;max-width:100%;margin:0}
+.topbar{z-index:90}
+.topbrand-copy strong{font-size:13px;letter-spacing:.015em;opacity:var(--brand-title-opacity)!important;white-space:nowrap}
+.topbrand-copy small{font-size:10px;letter-spacing:.12em}
+.landing{width:100%;min-height:100svh;min-height:100vh;overflow:visible;padding:100px 18px 88px;display:grid;place-items:center}
+.landing-content{width:min(1080px,100%);margin-inline:auto}
+.hero-title-slot{height:clamp(170px,25vw,270px)}
+.landing-title{position:fixed!important;left:50%!important;top:50%!important;width:min(1060px,calc(100vw - 28px))!important;max-width:calc(100vw - 28px)!important;white-space:normal!important;text-wrap:balance!important;text-align:center!important;line-height:1.18!important;font-family:MCDisplay!important;font-size:clamp(48px,9vw,112px)!important;letter-spacing:-.025em!important;transform:translate3d(calc(-50% + var(--dock-x)),calc(-50% + var(--dock-y)),0) scale(var(--dock-scale))!important;opacity:var(--hero-title-opacity)!important;z-index:100!important;will-change:transform,opacity!important;transition:none!important;background:linear-gradient(105deg,#8cebdc 0%,#b5e9d8 24%,#b5a2ff 52%,#8bdedc 76%,#c3adff 100%);background-size:260% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 14px rgba(122,222,224,.22)) drop-shadow(0 10px 28px rgba(129,121,220,.18));animation:titleGradient 7s ease-in-out infinite!important}
+@keyframes titleGradient{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+html[data-theme="light"] .landing-title{background-image:linear-gradient(105deg,#237f83 0%,#3e8d91 25%,#6655a8 52%,#39899b 78%,#7459a9 100%);background-size:260% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 12px rgba(43,109,133,.24))}
+.hero-marquee{width:min(820px,94vw);overflow:hidden;white-space:nowrap}
+.hero-marquee-top{transform:rotate(-1deg)}
+.hero-marquee-bottom{transform:rotate(1deg);margin-top:13px}
+.hero-marquee .marquee-track{display:flex;width:max-content;will-change:transform}
+.hero-marquee .marquee-track span{font-family:MCDisplay!important;letter-spacing:.08em;background:linear-gradient(90deg,#8cebdc,#b9a4ff 52%,#8cebdc);background-size:220% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:ribbonTextFlow 5s linear infinite}
+@keyframes ribbonTextFlow{to{background-position:220% 50%}}
+.brandmark{width:44px;height:44px;border-radius:13px;background:linear-gradient(145deg,rgba(129,235,216,.16),rgba(160,139,255,.12));border:1px solid rgba(139,226,222,.32);color:#8fe9dc;box-shadow:0 0 22px rgba(114,221,220,.13)}
+.brandmark svg{width:28px;height:28px;fill:none}
+.search button{background:linear-gradient(110deg,#8cebc7,#70dfe1 48%,#a990ff 76%,#8cebc7);background-size:240% 100%;color:#071523}
+.query-icon{background:rgba(7,21,35,.12);border-radius:7px}
+.query-icon svg,.theme-switch svg,.brandmark svg,.symbol svg{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.symbol{width:62px;height:62px;display:grid;place-items:center;color:#86e8df;filter:drop-shadow(0 0 15px rgba(126,232,223,.26))}
+.symbol svg{width:46px;height:46px}
+.glass,.panel,.notice{backdrop-filter:blur(22px) saturate(130%);-webkit-backdrop-filter:blur(22px) saturate(130%)}
+.workspace,.workspace-inner{width:100%;max-width:100%;margin-inline:auto}
+.workspace-inner{max-width:1120px}
+.layout{width:100%;margin-inline:auto}
+@media(max-width:560px){
+ .landing{min-height:100svh;padding:84px 14px 80px}
+ .hero-title-slot{height:clamp(150px,27vw,190px)}
+ .landing-title{font-size:clamp(42px,10.2vw,62px)!important;width:calc(100vw - 28px)!important;max-width:calc(100vw - 28px)!important;line-height:1.15!important}
+ .hero-marquee{width:calc(100vw - 24px);font-size:9px}
+ .hero-marquee-bottom{font-size:9px}
+ .workspace{padding-inline:14px}
+ .workspace-inner{width:100%}
+ .panel-head{gap:12px;flex-wrap:wrap}
+ .preview-controls{display:flex;flex-wrap:wrap;gap:8px}
+}
+@media(hover:none),(pointer:coarse){body::before{background:radial-gradient(520px circle at var(--mx) var(--my),rgba(104,230,237,.14),rgba(141,113,255,.08) 38%,transparent 75%)}}
+@media(prefers-reduced-motion:reduce){.landing-title,.brandmark,.search button,.hero-marquee .marquee-track span{animation:none!important}}
+/* Natural, varied shooting stars: fine tapered tails, a glowing head, no flat sprite look. */
+.hero-stars{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.shooting-star{position:absolute;left:-28%;top:var(--meteor-y,20%);width:var(--meteor-w,180px);height:2px;opacity:0;transform-origin:right center;animation:meteorFlight var(--meteor-duration,10s) var(--meteor-delay,0s) cubic-bezier(.18,.58,.3,1) infinite;filter:drop-shadow(0 0 5px rgba(148,221,255,.7))}
+.shooting-star::before{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(90deg,transparent 0%,rgba(114,184,255,.08) 38%,rgba(158,220,255,.55) 84%,rgba(255,255,255,.98) 100%);box-shadow:0 0 7px 1px rgba(137,209,255,.55),0 0 20px 4px rgba(128,137,255,.22)}
+.shooting-star::after{content:"";position:absolute;right:-2px;top:-2px;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 5px 2px #fff,0 0 15px 5px rgba(131,213,255,.8),0 0 28px 8px rgba(155,145,255,.28)}
+.shooting-star i{position:absolute;inset:-7px -14px -7px 30%;background:linear-gradient(90deg,transparent,rgba(122,199,255,.16),transparent);filter:blur(7px)}
+.meteor-a{--meteor-y:18%;--meteor-w:210px;--meteor-delay:.8s;--meteor-duration:13s;--meteor-dy:34vh;--meteor-angle:23deg}
+.meteor-b{--meteor-y:34%;--meteor-w:150px;--meteor-delay:4.6s;--meteor-duration:16s;--meteor-dy:25vh;--meteor-angle:18deg}
+.meteor-c{--meteor-y:57%;--meteor-w:185px;--meteor-delay:7.8s;--meteor-duration:18s;--meteor-dy:30vh;--meteor-angle:26deg}
+.meteor-d{--meteor-y:12%;--meteor-w:125px;--meteor-delay:10.5s;--meteor-duration:15s;--meteor-dy:22vh;--meteor-angle:17deg}
+.meteor-e{--meteor-y:72%;--meteor-w:165px;--meteor-delay:13s;--meteor-duration:19s;--meteor-dy:20vh;--meteor-angle:20deg}
+.meteor-f{--meteor-y:43%;--meteor-w:115px;--meteor-delay:15.8s;--meteor-duration:17s;--meteor-dy:26vh;--meteor-angle:24deg}
+@keyframes meteorFlight{0%,72%,100%{opacity:0;transform:translate3d(0,0,0) rotate(var(--meteor-angle,22deg)) scaleX(.45)}74%{opacity:.75}76%{opacity:1;transform:translate3d(12vw,5vh,0) rotate(var(--meteor-angle,22deg)) scaleX(1)}87%{opacity:0;transform:translate3d(135vw,var(--meteor-dy,30vh),0) rotate(var(--meteor-angle,22deg)) scaleX(.8)}}
+html[data-theme="light"] .shooting-star{filter:drop-shadow(0 0 5px rgba(72,119,220,.8))}
+@media(max-width:560px){.meteor-a,.meteor-c,.meteor-e,.meteor-f{display:block}.meteor-b,.meteor-d{display:none}}
+
 </style>
 </head>
 <body>
 <header class="topbar" id="topbar">
- <div class="topbrand"><div class="brandmark" aria-label="Lunar-inspired mark"><svg viewBox="0 0 40 40" role="img" aria-hidden="true"><path d="M25.9 5.7a14.4 14.4 0 1 0 8.4 24.9A16.2 16.2 0 1 1 25.9 5.7Z" fill="#10172b"/><path d="m27.7 7.2 1.6 4.1 4.1 1.6-4.1 1.6-1.6 4.1-1.6-4.1-4.1-1.6 4.1-1.6 1.6-4.1Z" fill="#10172b"/><circle cx="10" cy="11" r="1.3" fill="#10172b"/><circle cx="11" cy="29" r="1" fill="#10172b"/></svg></div><div class="topbrand-copy"><strong class="mc">探索你的 Lunar 风格</strong><small>3D 饰品预览器</small></div></div>
+ <div class="topbrand"><div class="brandmark" aria-label="Lunar mark"><svg viewBox="0 0 40 40" role="img" aria-hidden="true"><path d="M25.8 5.8a14.7 14.7 0 1 0 8.4 25.1A16.6 16.6 0 1 1 25.8 5.8Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="m29.5 5.5 1.5 3.7 3.7 1.5-3.7 1.5-1.5 3.7-1.5-3.7-3.7-1.5 3.7-1.5 1.5-3.7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></div><div class="topbrand-copy"><strong class="mc">Explore Your Lunar Style</strong><small>3D COSMETIC VIEWER</small></div></div>
  <button class="theme-switch" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="Switch to light mode"><span class="switch-icon sun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.2v2.2M12 19.6v2.2M2.2 12h2.2M19.6 12h2.2M5.1 5.1l1.6 1.6m10.6 10.6 1.6 1.6m0-13.8-1.6 1.6M6.7 17.3l-1.6 1.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="switch-icon moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.8 15.2A8.4 8.4 0 0 1 8.8 4.2 8.7 8.7 0 1 0 19.8 15.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span><span class="switch-knob"></span></button>
 </header>
-<section class="landing" id="landing" aria-label="Lunar 风格欢迎页">
- <div class="hero-stars" aria-hidden="true"><span class="nebula nebula-a"></span><span class="nebula nebula-b"></span><span class="star-dust"></span><span class="shooting-star"><i></i></span></div>
+<section class="landing" id="landing" aria-label="Lunar welcome">
+ <div class="hero-stars" aria-hidden="true"><span class="nebula nebula-a"></span><span class="nebula nebula-b"></span><span class="star-dust"></span><span class="shooting-star meteor-a"><i></i></span><span class="shooting-star meteor-b"><i></i></span><span class="shooting-star meteor-c"><i></i></span><span class="shooting-star meteor-d"><i></i></span><span class="shooting-star meteor-e"><i></i></span><span class="shooting-star meteor-f"><i></i></span></div>
  <div class="landing-content">
-  <div class="hero-title-slot" aria-hidden="true"></div><h1 class="landing-title" id="heroTitle" aria-label="探索你的 Lunar 风格">探索你的 Lunar 风格</h1>
-  <div class="hero-marquee hero-marquee-top" aria-label="你的饰品，你的风格"><div class="marquee-track"><span>你的饰品 · 你的风格 · LUNAR CLIENT · 展示每个细节 · </span><span aria-hidden="true">你的饰品 · 你的风格 · LUNAR CLIENT · 展示每个细节 · </span></div></div><div class="hero-marquee hero-marquee-bottom" aria-label="打造独一无二的角色"><div class="marquee-track"><span>打造独一无二的角色 · 展示每个细节 · 定义你的风格 · </span><span aria-hidden="true">打造独一无二的角色 · 展示每个细节 · 定义你的风格 · </span></div></div>
+  <div class="hero-title-slot" aria-hidden="true"></div><h1 class="landing-title" id="heroTitle" aria-label="Explore Your Lunar Style">Explore Your Lunar Style</h1>
+  <div class="hero-marquee hero-marquee-top" aria-label="Your cosmetics, your style"><div class="marquee-track"><span>YOUR COSMETICS · YOUR STYLE · LUNAR CLIENT · EVERY DETAIL · </span><span aria-hidden="true">YOUR COSMETICS · YOUR STYLE · LUNAR CLIENT · EVERY DETAIL · </span></div></div><div class="hero-marquee hero-marquee-bottom" aria-label="Make your character yours"><div class="marquee-track"><span>MAKE IT YOURS · SHOW EVERY DETAIL · DEFINE YOUR STYLE · </span><span aria-hidden="true">MAKE IT YOURS · SHOW EVERY DETAIL · DEFINE YOUR STYLE · </span></div></div>
   <div class="hero-rule"></div>
   
  </div>
- <a class="hero-scroll" href="#workspace" aria-label="向下滚动进入工作区"><span>向下滚动，开启探索</span><span class="scroll-arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+ <a class="hero-scroll" href="#workspace" aria-label="Scroll to enter the workspace"><span>SCROLL TO EXPLORE</span><span class="scroll-arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
 </section>
-<section class="workspace" id="workspace" aria-label="Lunar 三维预览工作区">
+<section class="workspace" id="workspace" aria-label="Lunar 3D viewer workspace">
  <div class="workspace-inner">
-  <section class="workspace-heading" data-reveal><div class="eyebrow">玩家身份 · 实时饰品渲染</div><p>输入 Minecraft Java 玩家名或 UUID，读取 Lunar Client 饰品、Mojang 官方披风，并实时预览 3D 动作。</p></section>
-  <form class="search glass" id="lookup" data-reveal><input id="player" autocomplete="off" placeholder="输入 Minecraft Java 玩家名或 UUID，例如 Notch" required><button id="go">查询玩家 <span class="query-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></form>
-  <div class="hint" data-reveal>支持 Java 玩家名或 UUID · 拖动旋转 · 滚轮缩放 · 开启行走预览披风物理效果</div>
+  <section class="workspace-heading" data-reveal><div class="eyebrow">PLAYER IDENTITY · LIVE COSMETIC RENDER</div><p>Enter a Minecraft Java username or UUID to load Lunar Client cosmetics, your official Mojang cape, and live 3D animations.</p></section>
+  <form class="search glass" id="lookup" data-reveal><input id="player" autocomplete="off" placeholder="Minecraft Java username or UUID, e.g. Notch" required><button id="go">Find Player <span class="query-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></form>
+  <div class="hint" data-reveal>Java username or UUID · Drag to rotate · Scroll to zoom · Enable Walk to preview cape physics</div>
   <div class="layout">
    <section class="panel glass" data-reveal>
-    <div class="panel-head"><b>01 / 3D 玩家预览</b><div class="preview-controls"><label class="control-label"><input id="autorotate" type="checkbox" checked> 自动旋转</label><label class="control-label"><input id="walking" type="checkbox" disabled> 行走展示</label><button class="export-btn" id="export" type="button" disabled>导出 PNG</button><button class="export-btn purple" id="exportgif" type="button" disabled>导出 GIF</button><span class="tag" id="viewtag">等待查询</span></div></div>
-    <div class="preview"><div class="empty" id="placeholder"><div class="symbol">◇</div>输入玩家 ID 开始预览</div></div><div class="status" id="playerstatus">准备就绪 · 查询后可拖动旋转并滚轮缩放</div>
+    <div class="panel-head"><b>01 / 3D PLAYER PREVIEW</b><div class="preview-controls"><label class="control-label"><input id="autorotate" type="checkbox" checked> Auto Rotate</label><label class="control-label"><input id="walking" type="checkbox" disabled> Walk</label><button class="export-btn" id="export" type="button" disabled>Export PNG</button><button class="export-btn purple" id="exportgif" type="button" disabled>Export GIF</button><span class="tag" id="viewtag">Awaiting player</span></div></div>
+    <div class="preview"><div class="empty" id="placeholder"><div class="symbol"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m24 4 4.5 15.5L44 24l-15.5 4.5L24 44l-4.5-15.5L4 24l15.5-4.5L24 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m38 3 1.5 4.5L44 9l-4.5 1.5L38 15l-1.5-4.5L32 9l4.5-1.5L38 3Z" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></div>Enter a player ID to preview</div></div><div class="status" id="playerstatus">Ready · Search a player, then drag to rotate and scroll to zoom</div>
    </section>
    <section class="panel glass" data-reveal>
-    <div class="panel-head"><b>02 / 已装备的 Lunar 饰品</b><span class="tag" id="count">0 件饰品</span></div>
+    <div class="panel-head"><b>02 / EQUIPPED LUNAR COSMETICS</b><span class="tag" id="count">0 cosmetics</span></div>
     <div class="profile" id="profile" hidden><img class="avatar" id="head" alt=""><div><strong id="pname"></strong><small id="puuid"></small></div></div>
-    <div class="cosmetic-actions"><button class="soft-btn" id="allOn" type="button">显示全部</button><button class="soft-btn" id="allOff" type="button">仅显示原版皮肤与官方披风</button><small>关闭所有 Lunar 饰品，仅保留原版皮肤与 Mojang 官方账号披风</small></div>
-    <div class="cosmetics" id="items"><div class="empty" style="grid-column:1/-1">查询玩家后将在这里显示饰品</div></div><div class="status" id="apiStatus">Lunar 外观 API 尚未连接</div>
+    <div class="cosmetic-actions"><button class="soft-btn" id="allOn" type="button">Show All</button><button class="soft-btn" id="allOff" type="button">Skin + Official Cape Only</button><small>Hide Lunar cosmetics and keep the vanilla skin plus the Mojang account cape</small></div>
+    <div class="cosmetics" id="items"><div class="empty" style="grid-column:1/-1">Find Player后将在这里显示饰品</div></div><div class="status" id="apiStatus">Lunar Appearance API not connected</div>
    </section>
   </div>
-  <div class="notice glass" data-reveal><b>渲染说明 /</b> 饰品通过 Lunar CDN 的公开模型、纹理和骨骼数据加载。官方披风使用 Mojang 纹理和标准披风 UV。非 3D 外观不会伪装成 3D 模型。</div>
-  <footer class="footer" data-reveal>非官方社区项目 · 与 LUNAR CLIENT 或 MOJANG 无隶属关系</footer>
+  <div class="notice glass" data-reveal><b>RENDERING NOTES /</b> Cosmetics load from public Lunar CDN models, textures, and rigs. Official capes use Mojang textures and standard cape UVs. Non-3D items are never faked as 3D models.</div>
+  <footer class="footer" data-reveal>COMMUNITY PROJECT · NOT AFFILIATED WITH LUNAR CLIENT OR MOJANG</footer>
  </div>
 </section>
 <script>
@@ -408,7 +469,7 @@ html[data-theme="light"] .landing-title{
  const setTheme=theme=>{
    root.dataset.theme=theme;
    themeButton.setAttribute('aria-checked',String(theme==='light'));
-   themeButton.setAttribute('aria-label',theme==='light'?'切换到深色模式':'切换到浅色模式');
+   themeButton.setAttribute('aria-label',theme==='light'?'Switch to dark mode':'Switch to light mode');
    const meta=document.querySelector('meta[name="theme-color"]');
    if(meta)meta.content=theme==='light'?'#f1f5fb':'#080c17';
  };
@@ -423,45 +484,67 @@ html[data-theme="light"] .landing-title{
  if('scrollRestoration' in history) history.scrollRestoration='manual';
  if(!location.hash) window.scrollTo(0,0);
 
- // Smooth hero-to-header title docking. Only transform changes during scroll.
- let dock={dx:0,dy:0,scale:.3,ready:false};
+ // Stable hero title: start centered, then glide into the top-left brand slot.
+ let dock={dx:0,dy:0,scale:.28,ready:false};
  const measureDock=()=>{
-   const before=heroTitle.getBoundingClientRect();
-   const target=brandCopy.getBoundingClientRect();
-   if(before.width<1||before.height<1||target.width<1||target.height<1)return;
+   const titleRect=heroTitle.getBoundingClientRect();
+   const brandRect=brandCopy.getBoundingClientRect();
+   if(titleRect.width<1||brandRect.width<1)return;
    dock={
-     dx:target.left+target.width/2-window.innerWidth/2,
-     dy:target.top+target.height/2-window.innerHeight/2,
-     scale:Math.min(.42, target.width/before.width),
+     dx:brandRect.left+brandRect.width/2-window.innerWidth/2,
+     dy:brandRect.top+brandRect.height/2-window.innerHeight/2,
+     scale:Math.max(.16,Math.min(.3,brandRect.width/titleRect.width)),
      ready:true
    };
    renderDock();
  };
  const renderDock=()=>{
    const y=Math.max(0,window.scrollY||0);
-   const progress=Math.min(1,y/Math.max(1,landing.offsetHeight*.58));
-   const eased=progress*progress*(3-2*progress);
-   const reveal=Math.min(1,Math.max(0,(progress-.78)/.22));
-   root.style.setProperty('--dock-x',(dock.dx*eased).toFixed(2)+'px');
-   root.style.setProperty('--dock-y',(dock.dy*eased).toFixed(2)+'px');
-   root.style.setProperty('--dock-scale',(1-(1-dock.scale)*eased).toFixed(4));
-   root.style.setProperty('--hero-title-opacity',(1-reveal).toFixed(3));
-   root.style.setProperty('--brand-title-opacity',reveal.toFixed(3));
-   root.style.setProperty('--hero-progress',progress.toFixed(4));
-   root.style.setProperty('--scroll-progress',progress.toFixed(4));
-   topbar.classList.toggle('scrolled',y>18);
+   const distance=Math.max(220,Math.min(420,landing.offsetHeight*.42));
+   const p=Math.min(1,y/distance);
+   const eased=p*p*(3-2*p);
+   const handoff=Math.max(0,Math.min(1,(p-.84)/.16));
+   root.style.setProperty('--dock-x',(dock.dx*eased)+'px');
+   root.style.setProperty('--dock-y',(dock.dy*eased)+'px');
+   root.style.setProperty('--dock-scale',(1-(1-dock.scale)*eased));
+   root.style.setProperty('--hero-title-opacity',String(1-handoff));
+   root.style.setProperty('--brand-title-opacity',String(handoff));
+   root.style.setProperty('--hero-progress',String(p));
+   root.style.setProperty('--scroll-progress',String(p));
+   topbar.classList.toggle('scrolled',p>.08);
  };
  let scrollFrame=0;
- const onScroll=()=>{
-   if(scrollFrame)return;
-   scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;renderDock()});
- };
+ const onScroll=()=>{if(scrollFrame)return;scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;renderDock()})};
  window.addEventListener('scroll',onScroll,{passive:true});
  window.addEventListener('resize',()=>{measureDock();renderDock()},{passive:true});
  const firstMeasure=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{measureDock();renderDock()}));
  if(document.fonts?.ready)document.fonts.ready.then(firstMeasure);else firstMeasure();
- window.addEventListener('pageshow',()=>{if(!location.hash)window.scrollTo(0,0);firstMeasure()});
+ window.addEventListener('pageshow',firstMeasure);
 
+ // Minecraft-style character shuffle: each glyph locks from left to right.
+ const finalTitle='Explore Your Lunar Style';
+ const glyphs='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!<>*+=-';
+ let scrambleStarted=false;
+ const runTitleScramble=()=>{
+   if(scrambleStarted)return;scrambleStarted=true;
+   const duration=1350,step=42,startTime=performance.now();
+   const revealAt=i=>Math.min(duration-120,180+i*43);
+   const frame=now=>{
+     const elapsed=now-startTime;
+     let out='';
+     for(let i=0;i<finalTitle.length;i++){
+       const ch=finalTitle[i];
+       if(ch===' '||elapsed>=revealAt(i))out+=ch;
+       else out+=glyphs[Math.floor(Math.random()*glyphs.length)];
+     }
+     heroTitle.textContent=out;
+     if(elapsed<duration)requestAnimationFrame(frame);
+     else heroTitle.textContent=finalTitle;
+   };
+   requestAnimationFrame(frame);
+ };
+ const startTitle=()=>{if(document.fonts?.check('16px MCDisplay'))runTitleScramble();else document.fonts?.load('16px MCDisplay').then(runTitleScramble).catch(runTitleScramble)};
+ if(document.fonts?.ready)document.fonts.ready.then(startTitle);else startTitle();
  // Dual ribbons travel in opposite directions and accelerate smoothly with page scroll.
  const tracks=[...document.querySelectorAll('.hero-marquee .marquee-track')];
  let offsets=tracks.map(()=>0),last=performance.now(),lastY=window.scrollY,velocity=0;
