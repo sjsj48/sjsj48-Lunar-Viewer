@@ -61,8 +61,8 @@ button:focus-visible,input:focus-visible{outline:2px solid rgba(120,232,239,.9);
 .brandmark svg{width:27px;height:27px;display:block;color:#fff;stroke:#fff}
 .topbrand-copy{display:block;min-width:0;opacity:0;visibility:hidden;transform:translateY(5px);transition:opacity .25s,transform .3s,visibility .25s}
 .topbar.scrolled .topbrand-copy{visibility:visible;opacity:1;transform:translateY(0)}
-.topbrand-copy strong{display:block;color:var(--text);font-size:11px;letter-spacing:.035em;white-space:nowrap}
-.topbrand-copy small{display:block;color:var(--muted2);font-size:8px;letter-spacing:.13em;margin-top:1px}
+.topbrand-copy strong{display:block;color:var(--text);font-size:11px;letter-spacing:.035em;white-space:nowrap;opacity:var(--brand-title-opacity,0);transition:opacity .12s linear}
+.topbrand-copy small{display:block;color:var(--muted2);font-size:8px;letter-spacing:.13em;margin-top:1px;opacity:var(--brand-title-opacity,0);transition:opacity .12s linear}
 .theme-switch{
   position:relative;z-index:61;width:82px;height:42px;padding:4px;border:1px solid var(--line);border-radius:99px;
   background:rgba(132,151,190,.12);display:flex;align-items:center;justify-content:space-between;flex:none;
@@ -160,11 +160,12 @@ button:focus-visible,input:focus-visible{outline:2px solid rgba(120,232,239,.9);
 .hero-marquee-bottom{margin-top:12px;transform:rotate(1deg);border-color:rgba(173,145,255,.22)}
 .marquee-track{display:flex;width:max-content;white-space:nowrap;will-change:transform}
 .marquee-track span{
-  display:block;flex:none;padding-right:3em;
+  display:block;flex:none;padding-right:3em;color:#a5e9df;
   background:linear-gradient(90deg,#8fe8d7,#c0a6ff 52%,#8fe8d7);background-size:220% 100%;
-  background-clip:text;-webkit-background-clip:text;color:#a5e9df;-webkit-text-fill-color:transparent;
+  background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
   animation:ribbonTextFlow 5s linear infinite;
 }
+@supports not (-webkit-background-clip:text){.marquee-track span{background:none!important;color:#a5e9df!important;-webkit-text-fill-color:#a5e9df!important}}
 @keyframes ribbonTextFlow{to{background-position:220% 50%}}
 .hero-rule{height:1px;width:min(310px,48vw);margin:26px auto 18px;background:linear-gradient(90deg,transparent,rgba(120,232,219,.7),rgba(173,145,255,.7),transparent);box-shadow:0 0 14px rgba(120,232,219,.18)}
 .hero-scroll{position:absolute;z-index:3;bottom:24px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:9px;color:var(--muted2);font:10px "LunarPixel",monospace;letter-spacing:.2em;text-decoration:none;opacity:calc(1 - var(--hero-progress,0)*1.8);transition:opacity .2s}
@@ -416,7 +417,7 @@ html[data-theme="light"] .hero-stars .twinkle-star{background:#7189b8;box-shadow
    };
    requestAnimationFrame(frame);
  };
- const startTitle=()=>{document.fonts?.load('16px MCDisplay').then(()=>requestAnimationFrame(runTitleScramble)).catch(()=>requestAnimationFrame(runTitleScramble));};
+ const startTitle=()=>{document.fonts?.load('16px LunarPixel').then(()=>requestAnimationFrame(runTitleScramble)).catch(()=>requestAnimationFrame(runTitleScramble));};
  if(document.fonts?.ready)document.fonts.ready.then(startTitle);else startTitle();
  // Dual ribbons travel in opposite directions and accelerate smoothly with page scroll.
  const tracks=[...document.querySelectorAll('.hero-marquee .marquee-track')];
