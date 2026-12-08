@@ -18,47 +18,18 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout legacy site
+      - name: Checkout repository and renderer submodule
         uses: actions/checkout@v4
         with:
-          ref: main
-          path: legacy-site
-      - name: Checkout 3D preview source
-        uses: actions/checkout@v4
-        with:
-          ref: feature/lunar-renderer-integration
-          path: preview-src
           submodules: recursive
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: preview-src/package-lock.json
       - run: npm ci
-        working-directory: preview-src
-      - run: npm run build -- --base=/sjsj48-Lunar-Viewer/preview/
-        working-directory: preview-src
-      - name: Assemble legacy site and preview
-        run: |
-          mkdir -p dist/preview
-          cp legacy-site/index.html dist/index.html
-          cp -R preview-src/dist/. dist/preview/
-          # Keep user-provided Minecraft font assets available beside the preview entrypoint.
-          mkdir -p dist/preview/fonts
-          cp preview-src/fonts/Minecraft-User.woff2 dist/preview/fonts/
-          cp preview-src/fonts/Minecraft-Latin.ttf dist/preview/fonts/
-      - name: Verify assembled Pages site
-        run: |
-          test -s dist/index.html
-          test -s dist/preview/index.html
-          test -s dist/preview/assets/index-C3bC2xt8.js || find dist/preview/assets -maxdepth 1 -type f -name '*.js' -print -quit | grep -q .
-          echo "Verified root and preview entrypoints:"
-          find dist -maxdepth 3 -type f -print
+      - run: npm run build
       - name: Configure Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/configure-pages@v5
@@ -67,30 +38,7 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
-          name: lunar-pages-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Deploy to GitHub Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         id: deployment
         uses: actions/deploy-pages@v4
-        with:
-          artifact_name: lunar-pages-${{ github.run_id }}-${{ github.run_attempt }}
-
-# Publish corrected hero docking and dual marquee animation with Minecraft AE Latin font.
-
-# Refresh Pages with the latest preview build.
-
-# Trigger the latest Pages assembly after the preview source refresh.
-
-# Refresh the combined Pages site after final English copy cleanup.
-
-# Rebuild Pages after the latest hero docking fix.
-
-# Deploy the latest English Lunar preview with the refined Minecraft title, icon set, and natural meteor field.
-
-# Refresh Pages with the final typography, meteor and icon polish.
-
-# Publish the readable-text recovery, Lunar gradient buttons, and twinkling starfield.
-
-# Publish the rebuilt Lunar typography, layout, and four-ray twinkle stars.
-
-# Rebuild Pages after the translucent header and seamless Lunar gradient polish.

@@ -1,103 +1,554 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lunar Cosmetic Viewer</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080a18">
+<title>Lunar 3D Cosmetic Viewer</title>
+<link rel="preload" href="./fonts/Minecraft-Core.woff" as="font" type="font/woff" crossorigin>
 <style>
-:root{color-scheme:dark;--bg:#090d18;--panel:#111a2b;--line:#263550;--muted:#91a2bd;--cyan:#6ee7f9;--purple:#a78bfa}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#26365c 0,#10182a 42%,var(--bg) 78%);color:#edf4ff;font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
-.wrap{max-width:1120px;margin:auto;padding:34px 22px 60px}.brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--cyan),var(--purple));display:grid;place-items:center;color:#101729;font-weight:900;font-size:21px}.brand small{display:block;color:var(--muted);letter-spacing:.14em;font-size:10px}.brand strong{font-size:17px;letter-spacing:.04em}
-h1{font-size:clamp(30px,5vw,48px);line-height:1.1;margin:0 0 12px;letter-spacing:-.04em}h1 span{background:linear-gradient(90deg,var(--cyan),#c4b5fd);background-clip:text;color:transparent}.intro{color:var(--muted);max-width:650px;margin:0 0 26px}
-.search{display:flex;gap:10px;padding:10px;background:#111b2d;border:1px solid var(--line);border-radius:17px;max-width:760px;box-shadow:0 18px 55px #0005}.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:9px 10px;font-size:16px}.search button{border:0;border-radius:11px;padding:0 22px;background:linear-gradient(110deg,#67d9ec,#a78bfa);color:#101729;font-weight:800;cursor:pointer}.search button:disabled{opacity:.55;cursor:wait}
-.hint{font-size:12px;color:var(--muted);margin:9px 4px 26px}.layout{display:grid;grid-template-columns:minmax(270px,.9fr) minmax(0,1.1fr);gap:18px}.panel{background:linear-gradient(145deg,#151f33ed,#0e1626ed);border:1px solid var(--line);border-radius:20px;overflow:hidden;min-height:310px}.panel-head{padding:17px 19px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.panel-head b{font-size:13px;letter-spacing:.08em}.tag{font-size:11px;color:var(--cyan);border:1px solid #397184;border-radius:99px;padding:3px 9px}
-.preview{height:370px;display:grid;place-items:center;position:relative;background:radial-gradient(ellipse at center,#263653 0,#131e32 48%,#0e1727 78%)}#skin_container{width:100%;height:100%;display:block}.empty{color:#8293ae;text-align:center;padding:30px}.empty .symbol{font-size:42px;margin-bottom:8px}.status{padding:12px 18px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
-.profile{display:flex;align-items:center;gap:12px;padding:16px 19px}.avatar{width:42px;height:42px;border-radius:11px;background:#24334e;image-rendering:pixelated}.profile strong{display:block}.profile small{color:var(--muted)}
-.cosmetics{padding:16px 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-height:410px;overflow:auto}.cosmetic{border:1px solid #263650;background:#111c2e;border-radius:12px;padding:12px;min-width:0}.cosmetic b{font-size:13px;display:block;overflow-wrap:anywhere}.cosmetic small{color:var(--muted);font-size:11px}.cosmetic .id{color:#7dd3fc;font-variant-numeric:tabular-nums}
-.advanced{display:block;margin:16px 0 0;padding:15px 17px;border:1px solid #397184;border-radius:14px;background:linear-gradient(110deg,#12283a,#211d3c);color:#eaf6ff;text-decoration:none}.advanced b{display:block;color:#83e8f6;margin-bottom:3px}.advanced small{color:#a9b8d0}.notice{margin-top:18px;padding:14px 16px;border:1px solid #594b79;background:#201b35;border-radius:14px;color:#c9c2df;font-size:12px}.notice b{color:#e9ddff}.footer{margin-top:24px;color:#667995;font-size:11px;text-align:center}
-@media(max-width:760px){.layout{grid-template-columns:1fr}.preview{height:330px}.wrap{padding:24px 14px 45px}.search button{padding:0 14px}.cosmetics{max-height:360px}}
+/* User-uploaded Minecraft font. Missing glyphs fall back to the existing pixel fonts. */
+@font-face{
+  font-family:"MinecraftUser";
+  src:url("./fonts/Minecraft.ttf") format("truetype");
+  font-style:normal;
+  font-weight:100 900;
+  font-display:swap;
+  unicode-range:U+0250-036F,U+0500-1FFF,U+2070-209F,U+20C0-20FF,U+27C0-10FFFF;
+}
+/* Small subset of the same font (Latin, Greek, Cyrillic, symbols), preloaded so the UI
+   renders in it right away. The two unicode-ranges do not overlap, so the full file
+   above is only downloaded for other characters such as Chinese. The subset also corrects
+   the "·" and "×" glyphs, which are drawn wrongly in the full file. */
+@font-face{
+  font-family:"MinecraftUser";
+  src:url("./fonts/Minecraft-Core.woff") format("woff");
+  font-style:normal;
+  font-weight:100 900;
+  font-display:block;
+  unicode-range:U+0020-007E,U+00A0-024F,U+0370-03FF,U+0400-04FF,U+2000-206F,U+20A0-20BF,U+2100-27BF;
+}
+@font-face{
+  font-family:"LunarPixel";
+  src:url("./fonts/Minecraft-User.woff2") format("woff2");
+  font-style:normal;
+  font-weight:100 900;
+  font-display:swap;
+}
+@font-face{
+  font-family:"MinecraftLatin";
+  src:url("./fonts/Minecraft-Latin.ttf") format("truetype");
+  font-style:normal;
+  font-weight:100 900;
+  font-display:swap;
+}
+
+/* Colours: night sky, aurora mint and amethyst. Type sizes follow the font's 8px pixel grid. */
+:root{
+  color-scheme:dark;
+  --bg:#080a18;--text:#eef0ff;--muted:#a6abd0;--faint:#7d83ad;
+  --mint:#6ef2b4;--violet:#a77bff;--mint-ink:#8ff5c6;--violet-ink:#cbb4ff;
+  --line:rgba(170,178,255,.16);--glass:rgba(24,27,58,.46);--well:rgba(6,8,22,.42);
+  --grid:rgba(126,240,200,.15);--spot-a:rgba(110,242,180,.11);--spot-b:rgba(167,123,255,.09);
+  --far:#201a45;--near:#0b0d1f;--ridge-far:rgba(167,123,255,.55);--ridge-near:rgba(110,242,180,.75);
+  --aurora:linear-gradient(100deg,#6ef2b4,#74d8e8 30%,#a77bff 55%,#74d8e8 78%,#6ef2b4);
+  --title:linear-gradient(100deg,#8ff5c6,#d4fff0 22%,#bd9cff 52%,#8fe6f0 76%,#8ff5c6);
+  --font:"MinecraftUser","LunarPixel","MinecraftLatin",monospace;
+  --mx:50vw;--my:38vh;--dock-x:0px;--dock-y:0px;--dock-scale:1;
+  --hero-title-opacity:1;--brand-title-opacity:0;--hero-progress:0;
+  --i-brand:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h4v1h-4zM2 1h4v1h-4zM1 2h4v1h-4zM9 2h1v1h-1zM1 3h3v1h-3zM8 3h3v1h-3zM0 4h4v1h-4zM9 4h1v1h-1zM0 5h3v1h-3zM0 6h3v1h-3zM0 7h4v1h-4zM10 7h1v1h-1zM1 8h4v1h-4zM9 8h2v1h-2zM1 9h10v1h-10zM2 10h8v1h-8zM4 11h4v1h-4z'/%3E%3C/svg%3E");
+  --i-sun:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath d='M5 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM9 1h1v1h-1zM2 2h1v1h-1zM8 2h1v1h-1zM4 3h3v1h-3zM3 4h5v1h-5zM0 5h2v1h-2zM3 5h5v1h-5zM9 5h2v1h-2zM3 6h5v1h-5zM4 7h3v1h-3zM2 8h1v1h-1zM8 8h1v1h-1zM1 9h1v1h-1zM5 9h1v1h-1zM9 9h1v1h-1zM5 10h1v1h-1z'/%3E%3C/svg%3E");
+  --i-moon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h4v1h-4zM2 1h3v1h-3zM1 2h3v1h-3zM1 3h3v1h-3zM0 4h4v1h-4zM0 5h4v1h-4zM1 6h4v1h-4zM1 7h5v1h-5zM9 7h1v1h-1zM2 8h8v1h-8zM3 9h6v1h-6z'/%3E%3C/svg%3E");
+  --i-down:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath d='M1 2h2v1h-2zM8 2h2v1h-2zM1 3h3v1h-3zM7 3h3v1h-3zM2 4h3v1h-3zM6 4h3v1h-3zM3 5h5v1h-5zM4 6h3v1h-3zM5 7h1v1h-1z'/%3E%3C/svg%3E");
+  --i-search:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h4v1h-4zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM7 4h1v1h-1zM0 5h1v1h-1zM7 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1zM2 7h5v1h-5zM6 8h3v1h-3zM7 9h3v1h-3zM8 10h2v1h-2z'/%3E%3C/svg%3E");
+  --i-camera:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath d='M3 1h4v1h-4zM1 2h9v1h-9zM1 3h9v1h-9zM1 4h3v1h-3zM7 4h3v1h-3zM1 5h2v1h-2zM4 5h3v1h-3zM8 5h2v1h-2zM1 6h2v1h-2zM4 6h3v1h-3zM8 6h2v1h-2zM1 7h3v1h-3zM7 7h3v1h-3zM1 8h9v1h-9z'/%3E%3C/svg%3E");
+  --i-film:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h11v1h-11zM0 1h1v1h-1zM2 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM0 2h3v1h-3zM8 2h3v1h-3zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM0 4h3v1h-3zM4 4h2v1h-2zM8 4h3v1h-3zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM10 5h1v1h-1zM0 6h3v1h-3zM4 6h2v1h-2zM8 6h3v1h-3zM0 7h1v1h-1zM2 7h1v1h-1zM4 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM0 8h3v1h-3zM8 8h3v1h-3zM0 9h1v1h-1zM2 9h1v1h-1zM8 9h1v1h-1zM10 9h1v1h-1zM0 10h11v1h-11z'/%3E%3C/svg%3E");
+  --i-grid:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h5v1h-5zM6 0h5v1h-5zM0 1h5v1h-5zM6 1h5v1h-5zM0 2h5v1h-5zM6 2h5v1h-5zM0 3h5v1h-5zM6 3h5v1h-5zM0 4h5v1h-5zM6 4h5v1h-5zM0 6h5v1h-5zM6 6h5v1h-5zM0 7h5v1h-5zM6 7h5v1h-5zM0 8h5v1h-5zM6 8h5v1h-5zM0 9h5v1h-5zM6 9h5v1h-5zM0 10h5v1h-5zM6 10h5v1h-5z'/%3E%3C/svg%3E");
+  --i-person:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h5v1h-5zM3 1h1v1h-1zM5 1h1v1h-1zM7 1h1v1h-1zM3 2h5v1h-5zM3 3h5v1h-5zM1 4h9v1h-9zM1 5h2v1h-2zM4 5h3v1h-3zM8 5h2v1h-2zM1 6h2v1h-2zM4 6h3v1h-3zM8 6h2v1h-2zM4 7h3v1h-3zM3 8h2v1h-2zM6 8h2v1h-2zM3 9h2v1h-2zM6 9h2v1h-2zM3 10h2v1h-2zM6 10h2v1h-2z'/%3E%3C/svg%3E");
+  --i-hat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath d='M3 1h5v1h-5zM3 2h5v1h-5zM3 3h5v1h-5zM3 4h5v1h-5zM3 6h5v1h-5zM0 7h11v1h-11zM0 8h11v1h-11z'/%3E%3C/svg%3E");
+  --i-cape:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h7v1h-7zM2 1h2v1h-2zM7 1h2v1h-2zM2 2h7v1h-7zM2 3h7v1h-7zM1 4h8v1h-8zM1 5h9v1h-9zM1 6h9v1h-9zM1 7h9v1h-9zM0 8h10v1h-10zM0 9h11v1h-11zM0 10h2v1h-2zM3 10h3v1h-3zM7 10h3v1h-3z'/%3E%3C/svg%3E");
+  --i-wings:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath d='M0 1h2v1h-2zM9 1h2v1h-2zM0 2h3v1h-3zM8 2h3v1h-3zM0 3h4v1h-4zM7 3h4v1h-4zM0 4h5v1h-5zM6 4h5v1h-5zM0 5h11v1h-11zM1 6h4v1h-4zM6 6h4v1h-4zM1 7h3v1h-3zM7 7h3v1h-3zM2 8h1v1h-1zM8 8h1v1h-1z'/%3E%3C/svg%3E");
+  --i-face:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath d='M0 3h11v1h-11zM0 4h4v1h-4zM7 4h4v1h-4zM0 5h1v1h-1zM3 5h1v1h-1zM7 5h1v1h-1zM10 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM0 7h4v1h-4zM7 7h4v1h-4z'/%3E%3C/svg%3E");
+  --i-back:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h3v1h-3zM3 1h1v1h-1zM7 1h1v1h-1zM2 2h7v1h-7zM1 3h9v1h-9zM1 4h2v1h-2zM8 4h2v1h-2zM1 5h9v1h-9zM1 6h2v1h-2zM8 6h2v1h-2zM1 7h2v1h-2zM8 7h2v1h-2zM1 8h9v1h-9zM2 9h7v1h-7z'/%3E%3C/svg%3E");
+  --i-pet:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath d='M2 1h2v1h-2zM7 1h2v1h-2zM2 2h2v1h-2zM7 2h2v1h-2zM0 3h2v1h-2zM9 3h2v1h-2zM0 4h2v1h-2zM9 4h2v1h-2zM4 5h3v1h-3zM3 6h5v1h-5zM2 7h7v1h-7zM2 8h7v1h-7zM3 9h2v1h-2zM6 9h2v1h-2z'/%3E%3C/svg%3E");
+  --i-feet:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath d='M1 1h3v1h-3zM1 2h3v1h-3zM1 3h3v1h-3zM1 4h3v1h-3zM1 5h5v1h-5zM1 6h8v1h-8zM1 7h9v1h-9zM1 8h9v1h-9z'/%3E%3C/svg%3E");
+  --i-gem:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath d='M3 1h5v1h-5zM2 2h2v1h-2zM7 2h2v1h-2zM1 3h2v1h-2zM8 3h2v1h-2zM0 4h11v1h-11zM1 5h2v1h-2zM8 5h2v1h-2zM2 6h2v1h-2zM7 6h2v1h-2zM3 7h2v1h-2zM6 7h2v1h-2zM4 8h3v1h-3zM5 9h1v1h-1z'/%3E%3C/svg%3E");
+}
+html[data-theme="light"]{
+  color-scheme:light;
+  --bg:#eef0fb;--text:#1d2046;--muted:#4c527e;--faint:#646a95;
+  --mint-ink:#08704c;--violet-ink:#5b32bf;
+  --line:rgba(68,62,140,.18);--glass:rgba(255,255,255,.62);--well:rgba(255,255,255,.55);
+  --grid:rgba(91,50,191,.2);--spot-a:rgba(40,190,135,.16);--spot-b:rgba(140,100,235,.13);
+  --far:#d5cdf5;--near:#e3e5f7;--ridge-far:rgba(110,78,200,.5);--ridge-near:rgba(10,130,90,.6);
+  --title:linear-gradient(100deg,#08704c,#0b7f86 24%,#5b32bf 52%,#0b7f86 78%,#08704c);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:68px}
+body{margin:0;min-height:100vh;overflow-x:hidden;background:var(--bg);color:var(--text);font:16px/1.6 var(--font);isolation:isolate}
+button,input,textarea,select{font:inherit;font-family:var(--font)!important;color:inherit}
+input::placeholder{font-family:var(--font)!important;color:var(--faint);opacity:1}
+button{cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--mint-ink);outline-offset:3px}
+h1,h2,p{margin:0}
+
+/* ---------- Sky, spotlight ---------- */
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-3;pointer-events:none}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:radial-gradient(520px circle at var(--mx) var(--my),var(--spot-a),var(--spot-b) 40%,transparent 72%)}
+/* The spotlight works like a torch: it picks out a block grid wherever it goes. */
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:32px 32px;
+  -webkit-mask-image:radial-gradient(300px circle at var(--mx) var(--my),#000,transparent 76%);
+          mask-image:radial-gradient(300px circle at var(--mx) var(--my),#000,transparent 76%)}
+
+/* ---------- Pixel icons ---------- */
+.px{display:inline-block;flex:none;width:18px;height:18px;background:currentColor;
+  -webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
+
+/* ---------- Top bar ---------- */
+.topbar{position:fixed;z-index:60;inset:0 0 auto;height:68px;padding:0 clamp(14px,4vw,56px);display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid transparent;pointer-events:none;transition:background .3s,border-color .3s}
+.topbar>*{pointer-events:auto}
+.topbar.scrolled{background:color-mix(in srgb,var(--bg) 46%,transparent);border-color:var(--line);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}
+.topbrand{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
+.brandmark{width:34px;height:34px;background:var(--aurora);background-size:220% 100%;animation:flow 7s linear infinite;
+  -webkit-mask:var(--i-brand) center/contain no-repeat;mask:var(--i-brand) center/contain no-repeat}
+.topbrand strong{display:block;font-weight:400;font-size:12px;line-height:1.25;opacity:var(--brand-title-opacity)}
+.theme-switch{position:relative;width:76px;height:40px;padding:3px;border:1px solid var(--line);border-radius:99px;background:var(--glass);
+  display:flex;align-items:center;justify-content:space-between;flex:none;touch-action:manipulation}
+.theme-switch .switch-knob{position:absolute;left:3px;top:3px;width:32px;height:32px;border-radius:50%;background:linear-gradient(145deg,#a8f8d3,#6ee6c8);
+  box-shadow:0 3px 12px rgba(0,0,0,.22);transition:transform .48s cubic-bezier(.2,1.35,.35,1),background .35s}
+.theme-switch[aria-checked="true"] .switch-knob{transform:translateX(36px);background:linear-gradient(145deg,#c9b2ff,#a98cff)}
+.theme-switch:active .switch-knob{scale:.9}
+.theme-switch .px{position:relative;z-index:1;margin:0 7px;opacity:.5;pointer-events:none;transition:opacity .3s,color .3s}
+.theme-switch[aria-checked="false"] .sun,.theme-switch[aria-checked="true"] .moon{opacity:1;color:#13152e}
+
+/* ---------- Hero ---------- */
+.landing{--hero-size:96px;position:relative;height:100vh;height:100svh;min-height:520px;overflow:hidden}
+.aurora{position:absolute;inset:0;pointer-events:none;filter:blur(60px);opacity:.5}
+.aurora i{position:absolute;width:62vw;height:26vh;border-radius:50%}
+.aurora i:nth-child(1){left:-8vw;bottom:8vh;background:rgba(62,220,160,.55);animation:drift 17s ease-in-out infinite alternate}
+.aurora i:nth-child(2){right:-10vw;bottom:14vh;background:rgba(139,92,246,.6);animation:drift 21s ease-in-out -6s infinite alternate-reverse}
+html[data-theme="light"] .aurora{opacity:.42}
+/* the fade sits on the wrapper so it stays put while the layers drift */
+.hills{position:absolute;left:0;right:0;bottom:0;height:30%;overflow:hidden;pointer-events:none;
+  -webkit-mask-image:linear-gradient(#000 60%,transparent 98%);mask-image:linear-gradient(#000 60%,transparent 98%)}
+.horizon{position:absolute;left:0;top:0;width:100%;height:100%}
+.horizon.far{transform:translateY(calc(var(--hero-progress)*40px))}
+.horizon.near{transform:translateY(calc(var(--hero-progress)*12px))}
+.landing-title{position:fixed;left:50%;top:50%;z-index:61;width:max-content;font-weight:400;font-size:var(--hero-size);line-height:1.18;text-align:center;white-space:pre;pointer-events:none;
+  transform:translate(calc(-50% + var(--dock-x)),calc(-50% + var(--dock-y))) scale(var(--dock-scale));
+  opacity:var(--hero-title-opacity);
+  /* one gradient across the whole two-line title */
+  background:var(--title);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:titleFlow 9s ease-in-out infinite;filter:drop-shadow(0 0 18px rgba(122,222,224,.2))}
+.hero-actions{position:absolute;z-index:2;left:16px;right:16px;top:calc(50% + var(--hero-size)*1.18 + 20px);display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center;
+  opacity:calc(1 - var(--hero-progress)*1.6)}
+.hero-actions p{color:var(--muted);max-width:36em;text-wrap:balance}
+
+.primary-btn,.search button{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:10px;padding:12px 20px;
+  color:#0c0f26!important;text-decoration:none;white-space:nowrap;background:var(--aurora);background-size:220% 100%;animation:flow 7s linear infinite;
+  box-shadow:0 8px 28px rgba(122,170,230,.22);transition:translate .2s,filter .2s}
+.primary-btn:hover,.search button:not(:disabled):hover{translate:0 -2px;filter:brightness(1.08)}
+.primary-btn .px{animation:nudge 1.8s ease-in-out infinite}
+
+/* ---------- Workspace ---------- */
+.workspace{position:relative;min-height:100vh;padding:28px 20px 40px;scroll-margin-top:68px}
+.workspace-inner{width:min(1160px,100%);margin:0 auto}
+.workspace h2{font-weight:400;font-size:24px;line-height:1.3}
+.heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 28px;margin-bottom:20px}
+
+.glass{background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%)}
+/* Borders brighten with cursor distance, not only on hover. */
+.lit{position:relative;--card-x:50%;--card-y:50%;--light-strength:0}
+.lit::after,.cosmetic::after{content:"";position:absolute;inset:-1px;padding:1.5px;border-radius:inherit;pointer-events:none;z-index:4;
+  background:radial-gradient(240px circle at var(--card-x) var(--card-y),rgba(110,242,180,var(--light-strength)),rgba(167,123,255,calc(var(--light-strength)*.9)) 42%,transparent 74%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+
+.search{display:flex;gap:8px;padding:6px;border-radius:15px;flex:1 1 360px;max-width:600px}
+.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;padding:8px 12px}
+.search:focus-within{border-color:var(--mint-ink)}
+
+.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.panel{border-radius:20px;min-width:0;display:flex;flex-direction:column}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;min-height:60px}
+.panel-head b{font-weight:400;font-size:16px}
+.tag{font-size:12px;color:var(--mint-ink);white-space:nowrap}
+
+.preview{position:relative;flex:1;min-height:500px;margin:0 8px;border-radius:14px;overflow:hidden;display:grid;place-items:center;
+  background:radial-gradient(60% 18% at 50% 88%,rgba(110,242,180,.2),transparent),radial-gradient(ellipse at 50% 36%,rgba(139,92,246,.22),transparent 62%),var(--well)}
+.preview::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:32px 32px;background-position:center bottom;
+  -webkit-mask-image:linear-gradient(transparent 52%,#000);mask-image:linear-gradient(transparent 52%,#000)}
+.preview canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;touch-action:none}
+.preview .empty{position:absolute;z-index:2;pointer-events:none}
+.empty{color:var(--muted);text-align:center;padding:28px;font-size:12px}
+.empty .px{display:block;width:72px;height:72px;margin:0 auto 18px;background:var(--aurora);animation:bob 3.6s ease-in-out infinite}
+
+.stage-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px}
+.stage-group{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.control-label{display:inline-flex;align-items:center;gap:10px;font-size:12px;white-space:nowrap;cursor:pointer}
+.control-label input,.cosmetic input[type="checkbox"]{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:42px;height:25px;margin:0;
+  border:1px solid var(--line);border-radius:99px;background:rgba(128,134,180,.3);cursor:pointer;transition:background .28s,border-color .28s}
+.control-label input::before,.cosmetic input[type="checkbox"]::before{content:"";position:absolute;left:2px;top:2px;width:19px;height:19px;border-radius:50%;
+  background:linear-gradient(145deg,#f7f8ff,#cdd2ee);box-shadow:0 2px 5px rgba(0,0,0,.24);transition:transform .42s cubic-bezier(.2,1.5,.35,1)}
+.control-label input:checked,.cosmetic input[type="checkbox"]:checked{background:linear-gradient(100deg,#4fd9a0,#72d3e2 55%,#9d76fa);border-color:rgba(128,236,210,.7)}
+.control-label input:checked::before,.cosmetic input[type="checkbox"]:checked::before{transform:translateX(17px);background:#fff}
+.control-label input:disabled,.cosmetic input[type="checkbox"]:disabled{opacity:.35;cursor:not-allowed}
+
+.soft-btn,.export-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:7px 12px;font-size:12px;background:var(--well);transition:border-color .2s,translate .2s}
+.soft-btn:not(:disabled):hover,.export-btn:not(:disabled):hover{border-color:var(--mint-ink);translate:0 -1px}
+.export-btn{color:var(--mint-ink)}
+.export-btn.purple{color:var(--violet-ink)}
+.export-btn::before,.soft-btn::before,.search button::before{content:"";width:16px;height:16px;flex:none;background:currentColor;
+  -webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
+#go{--icon:var(--i-search)}
+#export{--icon:var(--i-camera)}
+#exportgif{--icon:var(--i-film)}
+#allOn{--icon:var(--i-grid)}
+#allOff{--icon:var(--i-person)}
+.status{padding:10px 18px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);min-height:40px;overflow-wrap:anywhere}
+
+.profile{display:flex;align-items:center;gap:12px;margin:0 16px 12px}
+.avatar{width:44px;height:44px;border-radius:6px;background:var(--well);image-rendering:pixelated}
+.profile strong{display:block;font-weight:400}
+.profile small{display:block;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.cosmetic-actions{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 14px;border-bottom:1px solid var(--line)}
+.cosmetics{flex:1;display:flex;flex-direction:column;gap:8px;padding:12px 16px;overflow:auto;max-height:440px;min-height:220px}
+.cosmetics>.empty{margin:auto}
+.cosmetic{position:relative;display:flex;align-items:center;gap:12px;flex:none;padding:8px 12px 8px 8px;border:1px solid var(--line);border-radius:12px;background:var(--well);
+  --item-x:50%;--item-y:50%;--item-glow:0}
+.cosmetic::after{--card-x:var(--item-x);--card-y:var(--item-y);--light-strength:var(--item-glow)}
+/* inventory slot with a pixel icon for the cosmetic's type */
+.slot{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:6px;background:rgba(139,100,240,.18);
+  box-shadow:inset 2px 2px 0 rgba(0,0,0,.18),inset -2px -2px 0 rgba(255,255,255,.1)}
+.slot .px{width:26px;height:26px;color:var(--violet-ink)}
+.cosmetic:has(input:checked) .slot{background:rgba(70,220,160,.2)}
+.cosmetic:has(input:checked) .slot .px{color:var(--mint-ink)}
+.cosmetic>span:not(.slot){flex:1;min-width:0}
+.cosmetic b{display:block;font-weight:400;font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+.cosmetic small{display:block;color:var(--muted);font-size:12px;line-height:1.4}
+[data-slot="hat"]{--icon:var(--i-hat)}
+[data-slot="cape"]{--icon:var(--i-cape)}
+[data-slot="wings"]{--icon:var(--i-wings)}
+[data-slot="face"]{--icon:var(--i-face)}
+[data-slot="back"]{--icon:var(--i-back)}
+[data-slot="pet"]{--icon:var(--i-pet)}
+[data-slot="feet"]{--icon:var(--i-feet)}
+[data-slot="other"]{--icon:var(--i-gem)}
+
+.footer{margin-top:22px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px;color:var(--faint);font-size:12px}
+
+html.reveal-ready [data-reveal]{opacity:0;translate:0 18px;transition:opacity .6s ease,translate .6s cubic-bezier(.2,.7,.2,1)}
+html.reveal-ready [data-reveal].is-visible{opacity:1;translate:0 0}
+
+@keyframes flow{to{background-position:220% 50%}}
+@keyframes titleFlow{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+@keyframes drift{from{transform:translate3d(-4vw,2vh,0) scale(.92)}to{transform:translate3d(6vw,-4vh,0) scale(1.1)}}
+@keyframes nudge{50%{transform:translateY(4px)}}
+@keyframes bob{50%{transform:translateY(-8px)}}
+
+@media(max-width:900px){.landing{--hero-size:64px}.layout{grid-template-columns:minmax(0,1fr)}.preview{min-height:0;flex:none;height:430px}}
+@media(max-height:560px){.landing{--hero-size:48px}}
+@media(max-width:560px){
+  .landing{--hero-size:40px}
+  .workspace{padding:20px 10px 32px}
+  .brandmark{width:30px;height:30px}
+  .search{flex-basis:100%}
+  .search input{font-size:12px;padding:8px}
+  .search button{padding:10px 12px;font-size:12px}
+  .preview{height:380px}
+  .cosmetics{max-height:400px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
-<body><main class="wrap">
-<header class="brand"><div class="logo">L</div><div><strong>LUNAR COSMETIC VIEWER</strong><small>COMMUNITY 3D PREVIEW</small></div></header>
-<h1>Explore your <span>Lunar style.</span></h1>
-<p class="intro">输入 Minecraft Java 玩家名或 UUID，查询 Lunar Client 外观数据，并预览玩家皮肤与已装备饰品信息。</p>
-<form class="search" id="lookup"><input id="player" autocomplete="off" placeholder="输入 Minecraft ID / UUID，例如 Notch" required><button id="go">查询玩家 ↗</button></form>
-<div class="hint">支持 Java 玩家名或 UUID · 查询结果取决于 Mojang 与 Lunar API 的可访问性</div>
-<div class="layout">
-<section class="panel"><div class="panel-head"><b>3D PLAYER PREVIEW</b><span class="tag" id="viewtag">等待查询</span></div><div class="preview"><canvas id="skin_container"></canvas><div class="empty" id="placeholder"><div class="symbol">◇</div>输入玩家 ID 开始预览</div></div><div class="status" id="playerstatus">拖动旋转 · 滚轮缩放（加载成功后）</div></section>
-<section class="panel"><div class="panel-head"><b>LUNAR EQUIPPED COSMETICS</b><span class="tag" id="count">0 ITEMS</span></div><div class="profile" id="profile" hidden><img class="avatar" id="head" alt=""><div><strong id="pname"></strong><small id="puuid"></small></div></div><div class="cosmetics" id="items"><div class="empty" style="grid-column:1/-1">饰品数据将在查询后显示</div></div><div class="status" id="apiStatus">尚未连接 Lunar Appearance API</div></section>
-</div>
-<a class="advanced" id="advancedViewer" href="https://assetviewer.prometheusreengineer.ing/#/lunar/outfit" target="_blank" rel="noopener"><b>打开完整 Lunar 3D 试穿工作台 ↗</b><small>可浏览 Lunar CDN 饰品模型、选择多个饰品并穿到玩家皮肤上。此为独立开源项目，首次打开需要在侧栏输入玩家名并选择饰品。</small></a><div class="notice"><b>原生渲染开发进度：</b>已确认 Lunar 的公开素材 CDN 使用内容哈希索引，主要模型包含 Bedrock .geo.json / .anim.json + 纹理，也存在 2D 翅膀、披风和旧版 OBJ。下一步会按这些真实格式实现本网页自己的饰品挂载，而不是伪造模型。</div>
-<div class="footer">Unofficial community project · Not affiliated with Lunar Client or Mojang</div>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<header class="topbar" id="topbar">
+  <a class="topbrand" href="#landing" aria-label="Back to top"><span class="brandmark" aria-hidden="true"></span><strong>Explore Your<br>Lunar Style</strong></a>
+  <button class="theme-switch" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="Switch to light mode">
+    <span class="px sun" style="--icon:var(--i-sun)"></span><span class="px moon" style="--icon:var(--i-moon)"></span><span class="switch-knob"></span>
+  </button>
+</header>
+
+<section class="landing" id="landing" aria-label="Welcome">
+  <div class="aurora" aria-hidden="true"><i></i><i></i></div>
+  <div class="hills" aria-hidden="true"><canvas class="horizon far" id="ridgeFar"></canvas><canvas class="horizon near" id="ridgeNear"></canvas></div>
+  <h1 class="landing-title" id="heroTitle" aria-label="Explore Your Lunar Style">Explore Your
+Lunar Style</h1>
+  <div class="hero-actions">
+    <p>See any player's skin and Lunar cosmetics on a live 3D character.</p>
+    <a class="primary-btn" id="enter" href="#workspace">Try on a player <span class="px" style="--icon:var(--i-down)" aria-hidden="true"></span></a>
+  </div>
+</section>
+
+<main class="workspace" id="workspace">
+  <div class="workspace-inner">
+    <div class="heading" data-reveal>
+      <h2>Whose style is next?</h2>
+      <form class="search glass lit" id="lookup"><input id="player" autocomplete="off" aria-label="Minecraft Java username or UUID" placeholder="Java username or UUID" required><button id="go">Find player</button></form>
+    </div>
+
+    <div class="layout">
+      <section class="panel glass lit" data-reveal aria-label="3D player preview">
+        <div class="panel-head"><b>Preview</b><span class="tag" id="viewtag">Awaiting player</span></div>
+        <div class="preview"><div class="empty" id="placeholder"><span class="px" style="--icon:var(--i-person)" aria-hidden="true"></span>Search for a player to see them here</div></div>
+        <div class="stage-bar">
+          <div class="stage-group">
+            <label class="control-label"><input id="autorotate" type="checkbox" checked> Auto rotate</label>
+            <label class="control-label"><input id="walking" type="checkbox" disabled> Walk</label>
+          </div>
+          <div class="stage-group">
+            <button class="export-btn" id="export" type="button" disabled>Export PNG</button>
+            <button class="export-btn purple" id="exportgif" type="button" disabled>Export GIF</button>
+          </div>
+        </div>
+        <div class="status" id="playerstatus" role="status">Drag to rotate, scroll to zoom</div>
+      </section>
+
+      <section class="panel glass lit" data-reveal aria-label="Equipped Lunar cosmetics">
+        <div class="panel-head"><b>Wardrobe</b><span class="tag" id="count">0 cosmetics</span></div>
+        <div class="profile" id="profile" hidden><img class="avatar" id="head" alt=""><div><strong id="pname"></strong><small id="puuid"></small></div></div>
+        <div class="cosmetic-actions"><button class="soft-btn" id="allOn" type="button" disabled>Show all</button><button class="soft-btn" id="allOff" type="button" disabled>Skin and cape only</button></div>
+        <div class="cosmetics" id="items"><div class="empty">Equipped cosmetics appear here, each with its own switch</div></div>
+        <div class="status" id="apiStatus" role="status">No player loaded yet</div>
+      </section>
+    </div>
+
+    <footer class="footer" data-reveal>
+      <span>Capes use Mojang textures. Items without a 3D model are listed but not drawn.</span>
+      <span>Community project, not affiliated with Lunar Client or Mojang.</span>
+    </footer>
+  </div>
 </main>
-<script type="module">
-import {SkinViewer} from 'https://cdn.jsdelivr.net/npm/skinview3d@3.2.0/+esm';
-const $=id=>document.getElementById(id);
-const canvas=$('skin_container');
-let viewer;
-try{viewer=new SkinViewer({canvas,width:480,height:370,skin:null});viewer.controls.enableRotate=true;viewer.controls.enableZoom=true;viewer.controls.enablePan=false;viewer.animation=null;}catch(e){console.warn(e)}
-function uuidDash(u){const h=u.replace(/-/g,'');if(!/^[0-9a-f]{32}$/i.test(h))return u;return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);}
-function flatten(obj,out=[],seen=new Set()){if(!obj||typeof obj!=='object'||seen.has(obj))return out;seen.add(obj);if(Array.isArray(obj)){for(const v of obj)flatten(v,out,seen);return out;}const keys=Object.keys(obj);if(keys.some(k=>/id/i.test(k))&&(keys.some(k=>/name|type|cosmetic|item/i.test(k))))out.push(obj);for(const v of Object.values(obj))flatten(v,out,seen);return out}
-function showItems(data,playerName=""){const raw=flatten(data);const unique=new Map();for(const x of raw){const id=x.id??x.cosmeticId??x.cosmetic_id??'';const name=x.name??x.displayName??x.display_name??x.type??x.cosmeticType??'Lunar Cosmetic';if(id!==''||name!=='Lunar Cosmetic')unique.set(String(id)+'|'+String(name),{id,name,type:x.type??x.cosmeticType??x.category??'Cosmetic'});}
-const arr=[...unique.values()];$('count').textContent=arr.length+' ITEMS';$('items').innerHTML='';
-const slots=new Map();const supported=new Set(['hat','mask','bandanna','glasses','dragon_wings','cloak','pet','companion','suits','backpack','bodywear','shoes','neckwear','auras','belts','shields','wristwear','sword','shovel','hand','items']);
-for(const x of arr){const slot=String(x.type||'').toLowerCase();if(supported.has(slot)&&x.id!=='')slots.set(slot,String(x.id));}
-const outfit=[...slots].map(([cat,id])=>cat+':'+id).join(',');
-const workbench='https://assetviewer.prometheusreengineer.ing/#/lunar/outfit'+(outfit?'?o='+encodeURIComponent(outfit):'');
-$('advancedViewer').href=workbench;
-$('advancedViewer').querySelector('b').textContent=outfit?'打开 3D 工作台 · 已预选 '+slots.size+' 类饰品 ↗':'打开 Lunar 3D 工作台 ↗';
-$('advancedViewer').querySelector('small').textContent=outfit?'已把可穿戴饰品组合写入链接。打开后，在工作台侧栏的 Player name 输入框填入 '+(playerName||'玩家名')+'，即可加载同一皮肤并查看已预选饰品。':'暂未识别可穿戴 3D 饰品；打开工作台后可搜索并试穿 CDN 中的模型。';
-if(!arr.length){$('items').innerHTML='<div class="empty" style="grid-column:1/-1">API 已返回数据，但暂未识别到饰品条目。可查看原始响应结构以适配解析器。</div>';return}
-for(const x of arr){const d=document.createElement('div');d.className='cosmetic';const b=document.createElement('b');b.textContent=x.name;const s=document.createElement('small');s.textContent=x.type+' · ID '+(x.id||'—');d.append(b,s);$('items').append(d)}}
-async function resolvePlayer(input){
- const clean=input.trim();
- const compact=clean.replace(/-/g,'');
- const isUuid=/^[0-9a-f]{32}$/i.test(compact);
- if(!isUuid&&!/^[A-Za-z0-9_]{1,16}$/.test(clean))throw Error('请输入有效的 Java 玩家名（1-16 位字母、数字、下划线）或 UUID。');
- // Try the profile service first; if it is unavailable, fall back to Mojang's public profile API.
- try{
-  const r=await fetch('https://skinrender.dev/api/profile/'+encodeURIComponent(clean));
-  if(r.ok){const j=await r.json();if(j.uuid)return {uuid:uuidDash(j.uuid),name:j.name||clean,skinUrl:j.skinUrl||null,model:j.model||'classic'};}
- }catch(e){console.warn('Primary profile service unavailable',e);}
- if(isUuid)return {uuid:uuidDash(compact),name:clean,skinUrl:'https://mc-heads.net/skin/'+compact,model:'classic'};
- const r=await fetch('https://api.mojang.com/users/profiles/minecraft/'+encodeURIComponent(clean));
- if(r.status===404)throw Error('找不到正版 Java 玩家 '+clean+'。');
- if(!r.ok)throw Error('玩家资料服务暂时不可用（HTTP '+r.status+'）。');
- const j=await r.json();
- if(!j.id)throw Error('Mojang 没有返回玩家 UUID。');
- const uuid=uuidDash(j.id);
- return {uuid,name:j.name||clean,skinUrl:'https://mc-heads.net/skin/'+j.id,model:'classic'};
-}
-$('lookup').addEventListener('submit',async e=>{e.preventDefault();const input=$('player').value.trim();if(!input)return;$('go').disabled=true;$('go').textContent='查询中…';$('playerstatus').textContent='正在查询玩家…';$('apiStatus').textContent='正在请求 Lunar Appearance API…';$('placeholder').hidden=false;$('placeholder').textContent='正在加载玩家数据…';$('items').innerHTML='';$('count').textContent='…';
-try{
- const p=await resolvePlayer(input);
- $('pname').textContent=p.name;$('puuid').textContent=p.uuid;$('head').src='https://crafatar.com/avatars/'+p.uuid+'?size=64&overlay';$('profile').hidden=false;
- let skinOk=false;
- if(viewer){
-  try{
-   const candidates=[p.skinUrl,'https://mc-heads.net/skin/'+p.uuid.replace(/-/g,''),'https://crafatar.com/skins/'+p.uuid].filter(Boolean);
-   let lastSkinError=null,loaded=false;
-   for(const skinUrl of [...new Set(candidates)]){try{await viewer.loadSkin(skinUrl);loaded=true;break;}catch(err){lastSkinError=err;console.warn('Skin source failed:',skinUrl,err);}}
-   if(!loaded)throw (lastSkinError||Error('所有皮肤来源均加载失败'));
-   viewer.width=Math.max(280,Math.floor(document.querySelector('.preview').clientWidth));
-   viewer.height=370;
-   $('placeholder').hidden=true;$('viewtag').textContent='皮肤已加载';$('playerstatus').textContent='皮肤 3D 预览已加载 · 拖动旋转 / 滚轮缩放';skinOk=true;
-  }catch(skinErr){$('viewtag').textContent='皮肤加载失败';$('playerstatus').textContent='玩家已识别，但皮肤 3D 加载失败：'+skinErr.message;}
- }
- $('apiStatus').textContent='玩家身份解析成功，正在读取 Lunar 装备…';
- try{
-  const res=await fetch('https://api.lunarclientprod.com/v1/user/'+p.uuid+'/appearance',{headers:{'Accept':'application/json'}});
-  if(!res.ok)throw Error('HTTP '+res.status);
-  const data=await res.json();showItems(data,p.name);
-  $('apiStatus').textContent='Lunar 外观数据已获取；饰品模型挂载仍待适配。';
- }catch(apiErr){
-  $('apiStatus').textContent='玩家与皮肤查询'+(skinOk?'成功':'已识别')+'；Lunar 外观接口读取失败：'+apiErr.message+'。这不影响玩家身份与皮肤结果。';
-  $('items').innerHTML='<div class="empty" style="grid-column:1/-1">玩家已找到，但 Lunar 装备接口暂时无法从浏览器读取（可能是接口跨域或服务限制）。</div>';
-  $('count').textContent='—';
- }
- if(!skinOk){$('placeholder').hidden=false;$('placeholder').textContent='玩家已识别，但皮肤没有成功加载';}
- $('playerstatus').textContent='玩家 '+p.name+' 查询完成'+(skinOk?'':'（皮肤加载异常）');
- }catch(err){
- $('apiStatus').textContent='查询失败：'+err.message;$('playerstatus').textContent='无法完成玩家查询';$('placeholder').hidden=false;$('placeholder').textContent='查询未完成';$('items').innerHTML='<div class="empty" style="grid-column:1/-1">'+err.message+'</div>';$('count').textContent='0 ITEMS';
- }finally{$('go').disabled=false;$('go').textContent='查询玩家 ↗';}});
-</script></body></html>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const $ = (id) => document.getElementById(id);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const themeButton = $('themeToggle');
+  const topbar = $('topbar');
+  const landing = $('landing');
+  const heroTitle = $('heroTitle');
+  const brandTitle = document.querySelector('.topbrand strong');
+
+  // ---- Night sky: slow-twinkling stars and the odd shooting star ----
+  const sky = $('sky');
+  const pen = sky.getContext('2d');
+  let stars = [], meteor = null, nextMeteor = 2500, skyW = 0, skyH = 0;
+  const sizeSky = () => {
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    // Mobile address bars change the height while scrolling; don't reshuffle the stars for that.
+    if (innerWidth === skyW && Math.abs(innerHeight - skyH) < 160) return;
+    skyW = innerWidth; skyH = innerHeight;
+    sky.width = skyW * ratio; sky.height = skyH * ratio;
+    pen.setTransform(ratio, 0, 0, ratio, 0, 0);
+    stars = Array.from({ length: Math.min(170, Math.round(skyW * skyH / 7000)) }, () => ({
+      x: Math.random() * skyW, y: Math.random() * skyH,
+      r: .4 + Math.random() ** 3 * 1.4, phase: Math.random() * 6.28,
+      speed: .35 + Math.random() * .9, tint: Math.random()
+    }));
+  };
+  const drawSky = (time) => {
+    const light = root.dataset.theme === 'light';
+    pen.clearRect(0, 0, skyW, skyH);
+    for (const s of stars) {
+      const glow = reduced ? .6 : .55 + .45 * Math.sin(s.phase + time / 1000 * s.speed);
+      const rgb = light ? '96,70,190' : s.tint < .2 ? '170,255,220' : s.tint < .4 ? '205,185,255' : '240,244,255';
+      pen.fillStyle = `rgba(${rgb},${(light ? .4 : .85) * glow})`;
+      pen.beginPath(); pen.arc(s.x, s.y, s.r, 0, 7); pen.fill();
+      if (s.r > 1.2) { pen.fillStyle = `rgba(${rgb},${.14 * glow})`; pen.beginPath(); pen.arc(s.x, s.y, s.r * 4, 0, 7); pen.fill(); }
+    }
+    if (reduced) return;
+    if (!meteor && time > nextMeteor) meteor = { start: time, x: skyW * (.25 + Math.random() * .7), y: skyH * Math.random() * .35 };
+    if (!meteor) return;
+    const p = (time - meteor.start) / 1100;
+    if (p >= 1) { meteor = null; nextMeteor = time + 4000 + Math.random() * 6000; return; }
+    const x = meteor.x - p * 340, y = meteor.y + p * 150, fade = Math.sin(p * Math.PI);
+    const trail = pen.createLinearGradient(x, y, x + 130, y - 57);
+    trail.addColorStop(0, light ? `rgba(91,50,191,${.7 * fade})` : `rgba(235,255,250,${fade})`);
+    trail.addColorStop(.35, `rgba(110,242,180,${.5 * fade})`);
+    trail.addColorStop(1, 'rgba(167,123,255,0)');
+    pen.strokeStyle = trail; pen.lineWidth = 1.8; pen.lineCap = 'round';
+    pen.beginPath(); pen.moveTo(x, y); pen.lineTo(x + 130, y - 57); pen.stroke();
+  };
+  const loop = (time) => { drawSky(time); requestAnimationFrame(loop); };
+
+  // ---- Block horizon ----
+  const drawRidge = (canvas, seed, block, base, swing, fillVar, edgeVar) => {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = w * ratio; canvas.height = h * ratio;
+    const g = canvas.getContext('2d');
+    g.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const css = getComputedStyle(root);
+    const fill = css.getPropertyValue(fillVar), edge = css.getPropertyValue(edgeVar);
+    const tops = [];
+    for (let i = 0, x = 0; x < w; i++, x += block) {
+      const wave = Math.sin(i * .55 + seed) * .55 + Math.sin(i * .23 + seed * 2.3) * .45;
+      // Keep the middle low so the hill tops frame the text instead of crossing it.
+      const side = .4 + .6 * Math.min(1, Math.abs((x + block / 2) / w - .5) * 2.4);
+      tops.push(h - Math.max(2, Math.round(h * (base + swing * wave) * side / block)) * block);
+    }
+    tops.forEach((top, i) => {
+      const x = i * block;
+      g.fillStyle = fill; g.fillRect(x, top, block + .5, h - top);
+      // faint seams so the hills read as stacked blocks
+      g.globalAlpha = .13; g.fillStyle = edge;
+      for (let y = top + block; y < h; y += block) g.fillRect(x, y, block, 1);
+      g.fillRect(x, top, 1, h - top);
+      g.globalAlpha = 1;
+      g.fillRect(x, top, block + .5, 3);
+      const next = tops[i + 1] ?? top;
+      g.fillRect(x + block - 1, Math.min(top, next), 2, Math.abs(next - top) + 3);
+    });
+  };
+  const drawHorizon = () => {
+    drawRidge($('ridgeFar'), 1.7, 24, .62, .3, '--far', '--ridge-far');
+    drawRidge($('ridgeNear'), 4.2, 16, .38, .18, '--near', '--ridge-near');
+  };
+
+  // ---- Theme ----
+  const setTheme = (theme) => {
+    root.dataset.theme = theme;
+    themeButton.setAttribute('aria-checked', String(theme === 'light'));
+    themeButton.setAttribute('aria-label', theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = theme === 'light' ? '#eef0fb' : '#080a18';
+    drawHorizon();
+    if (reduced) drawSky(0);
+  };
+  let stored = null;
+  try { stored = localStorage.getItem('lunar-viewer-theme'); } catch {}
+  sizeSky();
+  setTheme(stored === 'light' ? 'light' : 'dark');
+  if (!reduced) requestAnimationFrame(loop);
+  themeButton.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    try { localStorage.setItem('lunar-viewer-theme', next); } catch {}
+  });
+
+  // ---- Title: starts centred, glides into the top-left slot ----
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if (!location.hash) window.scrollTo(0, 0);
+  let dock = { dx: 0, dy: 0, scale: .15 };
+  const renderDock = () => {
+    const distance = Math.max(220, Math.min(480, landing.offsetHeight * .55));
+    const p = Math.min(1, Math.max(0, scrollY) / distance);
+    const eased = p * p * (3 - 2 * p);
+    const handoff = Math.max(0, Math.min(1, (p - .86) / .14));
+    root.style.setProperty('--dock-x', dock.dx * eased + 'px');
+    root.style.setProperty('--dock-y', dock.dy * eased + 'px');
+    root.style.setProperty('--dock-scale', 1 - (1 - dock.scale) * eased);
+    root.style.setProperty('--hero-title-opacity', 1 - handoff);
+    root.style.setProperty('--brand-title-opacity', handoff);
+    root.style.setProperty('--hero-progress', p);
+    topbar.classList.toggle('scrolled', p > .08);
+  };
+  const measureDock = () => {
+    const brand = brandTitle.getBoundingClientRect();
+    if (!brand.width || !heroTitle.offsetHeight) return;
+    // offsetWidth/Height ignore the current transform, so this is safe mid-scroll.
+    dock = {
+      dx: brand.left + brand.width / 2 - root.clientWidth / 2,
+      dy: brand.top + brand.height / 2 - innerHeight / 2,
+      scale: brand.height / heroTitle.offsetHeight
+    };
+    renderDock();
+  };
+  let scrollFrame = 0;
+  addEventListener('scroll', () => {
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(() => { scrollFrame = 0; renderDock(); });
+  }, { passive: true });
+  addEventListener('resize', () => { sizeSky(); drawHorizon(); measureDock(); if (reduced) drawSky(0); }, { passive: true });
+  addEventListener('pageshow', measureDock);
+
+  // ---- Slow Minecraft-style character reveal ----
+  const finalTitle = heroTitle.textContent;
+  const reveal = () => {
+    measureDock();
+    if (reduced) return;
+    // Only swap in glyphs of the same width, so the lines don't jitter.
+    const meter = document.createElement('canvas').getContext('2d');
+    meter.font = '32px MinecraftUser';
+    const byWidth = {};
+    for (const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!?*+=-.:;') {
+      (byWidth[Math.round(meter.measureText(c).width)] ||= []).push(c);
+    }
+    const pools = [...finalTitle].map((c) => byWidth[Math.round(meter.measureText(c).width)] || [c]);
+    const start = performance.now();
+    let drawn = 0;
+    const frame = (now) => {
+      const elapsed = now - start;
+      const done = elapsed > 2600;
+      if (done || now - drawn > 90) {
+        drawn = now;
+        heroTitle.textContent = [...finalTitle].map((c, i) =>
+          done || c === ' ' || c === '\n' || elapsed > 400 + i * 90 ? c : pools[i][Math.random() * pools[i].length | 0]
+        ).join('');
+      }
+      if (!done) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  };
+  if (document.fonts) document.fonts.load('32px MinecraftUser').then(reveal, reveal); else reveal();
+
+  // ---- Spotlight and proximity-lit borders (mouse and touch) ----
+  let point = null, queued = false;
+  const glow = (el, x, y, xVar, yVar, strengthVar, radius) => {
+    const r = el.getBoundingClientRect();
+    const dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom);
+    el.style.setProperty(xVar, x - r.left + 'px');
+    el.style.setProperty(yVar, y - r.top + 'px');
+    el.style.setProperty(strengthVar, Math.max(0, 1 - Math.hypot(dx, dy) / radius).toFixed(3));
+  };
+  const paint = () => {
+    queued = false;
+    if (!point) return;
+    const [x, y] = point;
+    root.style.setProperty('--mx', x + 'px');
+    root.style.setProperty('--my', y + 'px');
+    document.querySelectorAll('.lit').forEach((el) => glow(el, x, y, '--card-x', '--card-y', '--light-strength', 320));
+    document.querySelectorAll('.cosmetic').forEach((el) => glow(el, x, y, '--item-x', '--item-y', '--item-glow', 180));
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
+  const follow = (x, y) => { point = [x, y]; queue(); };
+  addEventListener('pointermove', (e) => follow(e.clientX, e.clientY), { passive: true });
+  addEventListener('pointerdown', (e) => follow(e.clientX, e.clientY), { passive: true });
+  // pointermove stops once a touch turns into a scroll; touchmove keeps the light on the finger.
+  addEventListener('touchmove', (e) => follow(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+  addEventListener('scroll', queue, { passive: true });
+  new MutationObserver(queue).observe($('items'), { childList: true });
+
+  // ---- Hero button and section reveal ----
+  $('enter').addEventListener('click', (event) => {
+    event.preventDefault();
+    $('workspace').scrollIntoView();
+    // Not on touch screens, where focusing would pop up the keyboard.
+    if (matchMedia('(pointer:fine)').matches) $('player').focus({ preventScroll: true });
+  });
+  if (!reduced && 'IntersectionObserver' in window) {
+    root.classList.add('reveal-ready');
+    const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (entry.isIntersecting) { entry.target.classList.add('is-visible'); seen.unobserve(entry.target); }
+    }), { threshold: .08 });
+    document.querySelectorAll('[data-reveal]').forEach((el) => seen.observe(el));
+  }
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

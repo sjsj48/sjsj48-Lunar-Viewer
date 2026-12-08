@@ -1,0 +1,3 @@
+[submodule "vendor/assetviewer"]
+	path = vendor/assetviewer
+	url = https://github.com/prometheusreengineering/assetviewer.git
