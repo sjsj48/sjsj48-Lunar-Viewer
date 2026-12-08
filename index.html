@@ -55,15 +55,15 @@ button:focus-visible,input:focus-visible{outline:2px solid rgba(120,232,239,.9);
 .topbar{
   position:fixed;z-index:60;top:0;left:0;right:0;height:68px;padding:0 clamp(16px,4vw,64px);
   display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid transparent;
-  background:rgba(10,16,31,.34);border-bottom:1px solid rgba(160,188,230,.12);backdrop-filter:blur(18px) saturate(155%);-webkit-backdrop-filter:blur(18px) saturate(155%);transition:background .3s,border-color .3s,backdrop-filter .3s;pointer-events:none;
+  background:rgba(10,16,31,.20);border-bottom:1px solid rgba(160,188,230,.10);backdrop-filter:blur(18px) saturate(155%);-webkit-backdrop-filter:blur(18px) saturate(155%);transition:background .3s,border-color .3s,backdrop-filter .3s;pointer-events:none;
 }
 .topbar>*{pointer-events:auto}
-.topbar.scrolled{background:rgba(8,13,25,.68);border-color:var(--line);backdrop-filter:blur(24px) saturate(165%);-webkit-backdrop-filter:blur(24px) saturate(165%)}
+.topbar.scrolled{background:rgba(8,13,25,.43);border-color:var(--line);backdrop-filter:blur(24px) saturate(165%);-webkit-backdrop-filter:blur(24px) saturate(165%)}
 .topbrand{display:flex;align-items:center;gap:11px;min-width:0}
 .brandmark{
   position:relative;display:grid;place-items:center;flex:none;width:38px;height:38px;overflow:hidden;border-radius:12px;
-  color:#fff;background:linear-gradient(110deg,#83e9d0,#70dce8 48%,#a88cff 76%,#83e9d0);
-  background-size:240% 100%;animation:lunarGradientFlow 5.8s linear infinite;
+  color:#fff;background:repeating-linear-gradient(110deg,#83e9d0 0%,#70dce8 18%,#a88cff 36%,#83e9d0 54%,#70dce8 72%,#a88cff 90%,#83e9d0 108%);
+  background-size:200% 100%;background-position:0 50%;animation:lunarGradientFlow 5.8s linear infinite;
   box-shadow:0 0 25px rgba(114,221,220,.2);
 }
 .brandmark svg{width:27px;height:27px;display:block;color:#fff;stroke:#fff}
@@ -143,7 +143,7 @@ button:focus-visible,input:focus-visible{outline:2px solid rgba(120,232,239,.9);
 .star-18{left:56%;top:43%;--twinkle-delay:3s;--star-size:1.7px;--star-dim:.24}
 @keyframes starTwinkle{0%,100%{opacity:var(--star-dim,.3);transform:scale(.82);filter:blur(.15px)}38%{opacity:.78;transform:scale(1.12);filter:blur(0)}52%{opacity:1;transform:scale(1.28);filter:brightness(1.2)}68%{opacity:.56;transform:scale(.96);filter:blur(.1px)}}
 @keyframes starDrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(1.5%,-1%,0)}}
-@keyframes lunarGradientFlow{to{background-position:240% 50%}}
+@keyframes lunarGradientFlow{0%{background-position:0 50%}100%{background-position:100% 50%}}
 .landing-content{z-index:2;position:relative;width:min(900px,100%);margin:0 auto;text-align:center}
 .hero-title-slot{height:clamp(150px,20vw,230px)}
 .landing-title{
@@ -198,7 +198,7 @@ button:focus-visible,input:focus-visible{outline:2px solid rgba(120,232,239,.9);
 .search input::placeholder{color:var(--muted2)}
 .search button,.primary-btn{
   border:0;border-radius:12px;padding:11px 18px;font-weight:700;color:#091522;
-  background:linear-gradient(110deg,#83e9d0,#70dce8 48%,#a88cff 76%,#83e9d0);background-size:240% 100%;
+  background:repeating-linear-gradient(110deg,#83e9d0 0%,#70dce8 18%,#a88cff 36%,#83e9d0 54%,#70dce8 72%,#a88cff 90%,#83e9d0 108%);background-size:200% 100%;background-position:0 50%;
   animation:lunarGradientFlow 5.8s linear infinite;box-shadow:0 8px 26px rgba(95,182,193,.15);transition:transform .2s,filter .2s;
 }
 .search button:hover,.primary-btn:hover{transform:translateY(-2px);filter:brightness(1.07)}
@@ -257,8 +257,8 @@ html[data-theme="light"]{
 html[data-theme="light"] body{background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.96),transparent 48%),radial-gradient(ellipse at 12% 45%,rgba(164,222,218,.34),transparent 42%),radial-gradient(ellipse at 92% 70%,rgba(196,181,242,.32),transparent 48%),linear-gradient(145deg,#edf6fb,#f7f4ff 55%,#eaf4f5)}
 html[data-theme="light"] body::before{background:radial-gradient(560px circle at var(--mx) var(--my),rgba(50,172,155,.2),rgba(133,104,221,.14) 38%,transparent 74%)}
 html[data-theme="light"] .glass{box-shadow:var(--shadow),inset 0 1px rgba(255,255,255,.96)}
-html[data-theme="light"] .topbar{background:rgba(248,252,255,.48);border-color:rgba(90,119,158,.15);backdrop-filter:blur(20px) saturate(165%);-webkit-backdrop-filter:blur(20px) saturate(165%)}
-html[data-theme="light"] .topbar.scrolled{background:rgba(248,252,255,.78);border-color:rgba(74,101,148,.2)}
+html[data-theme="light"] .topbar{background:rgba(248,252,255,.30);border-color:rgba(90,119,158,.15);backdrop-filter:blur(20px) saturate(165%);-webkit-backdrop-filter:blur(20px) saturate(165%)}
+html[data-theme="light"] .topbar.scrolled{background:rgba(248,252,255,.56);border-color:rgba(74,101,148,.2)}
 html[data-theme="light"] .landing-title{background-image:linear-gradient(105deg,#237f83 0%,#3e8d91 25%,#6655a8 52%,#39899b 78%,#7459a9 100%)}
 html[data-theme="light"] .hero-marquee{background:linear-gradient(100deg,rgba(49,160,148,.12),rgba(119,94,184,.14) 54%,rgba(49,160,148,.12));border-color:rgba(85,112,157,.28)}
 html[data-theme="light"] .hero-marquee .marquee-track span{background-image:linear-gradient(90deg,#167e78,#6548a4 52%,#167e78)}
@@ -491,7 +491,7 @@ html[data-theme="light"] .hero-stars .twinkle-star::after{background:#fffefa;fil
    reveal.forEach(el=>observer.observe(el));
  }else reveal.forEach(el=>el.classList.add('is-visible'));
 })();
-</script>>
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
 <script type="module" src="./src/main.js"></script>
 </body>
