@@ -48,6 +48,10 @@ jobs:
           mkdir -p dist/preview
           cp legacy-site/index.html dist/index.html
           cp -R preview-src/dist/. dist/preview/
+          # Keep user-provided Minecraft font assets available beside the preview entrypoint.
+          mkdir -p dist/preview/fonts
+          cp preview-src/fonts/Minecraft-User.woff2 dist/preview/fonts/
+          cp preview-src/fonts/Minecraft-Latin.ttf dist/preview/fonts/
       - name: Verify assembled Pages site
         run: |
           test -s dist/index.html
