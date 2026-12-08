@@ -61,7 +61,7 @@ export class Viewer {
     }
     if (!context) {
       throw new Error(
-        '无法创建 WebGL2 图形上下文。请在桌面 Chrome/Edge 开启“使用图形加速（如果可用）”并重启浏览器，更新显卡驱动；关闭远程桌面/虚拟机后再试。可访问 https://webglreport.com 检查 WebGL 2 是否可用。'
+        'Could not create a WebGL2 graphics context. In desktop Chrome/Edge, turn on “Use graphics acceleration when available”, restart the browser and update your graphics driver, then try again outside remote desktop or a virtual machine. Check WebGL 2 support at https://webglreport.com.'
       );
     }
 

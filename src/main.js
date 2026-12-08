@@ -5,6 +5,7 @@ import { BoxGeometry, CanvasTexture, DoubleSide, Group, Mesh, MeshStandardMateri
 
 const $ = (id) => document.getElementById(id);
 const previewHost = document.querySelector('.preview');
+const goButtonMarkup = $('go').innerHTML;
 let viewer;
 let viewerInitError;
 let catalogReady;
@@ -160,7 +161,7 @@ async function resolvePlayer(input) {
   if (isUuid) return { uuid: uuidDash(compact), name: clean };
   const response = await fetch('https://api.mojang.com/users/profiles/minecraft/' + encodeURIComponent(clean));
   if (response.status === 404) throw new Error('No premium Java player found: ' + clean + '.');
-  if (!response.ok) throw new Error('Player profile service is temporarily unavailable (HTTP ' + response.status + '）.');
+  if (!response.ok) throw new Error('Player profile service is temporarily unavailable (HTTP ' + response.status + ').');
   const profile = await response.json();
   if (!profile.id) throw new Error('Mojang did not return a player UUID.');
   return { uuid: uuidDash(profile.id), name: profile.name || clean };
@@ -427,7 +428,7 @@ async function applyVisibleCosmetics() {
   if ($('walking').checked) viewer.setWalking(true);
   const failedNames = appearanceItems.filter(item => failedModelReasons.has(String(item.id))).map(item => item.name || item.id);
   $('playerstatus').textContent =
-    (selected.length ? '已Show ' + selected.length + ' cosmetics' : '已Show base player skin only') +
+    (selected.length ? 'Showing ' + selected.length + ' cosmetics' : 'Showing base player skin only') +
     (hasOfficialCape ? ' · Mojang official cape loaded' : officialCapeError ? ' · Official cape load failed: ' + officialCapeError : ' · No Mojang official cape detected') +
     ' · Drag to rotate / scroll to zoom' +
     (failedNames.length ? ' · ' + failedNames.length + ' model(s) failed to load: ' + failedNames.slice(0, 4).join(', ') : '');
@@ -510,7 +511,7 @@ $('lookup').addEventListener('submit', async (event) => {
     }
   } finally {
     $('go').disabled = false;
-    $('go').textContent = 'Find Player ↗';
+    $('go').innerHTML = goButtonMarkup;
   }
 });
 
@@ -593,7 +594,7 @@ $('exportgif').addEventListener('click', async () => {
   $('playerstatus').textContent = oldWalking ? 'Rendering walking GIF (about a 4-second loop)…' : 'Rendering GIF (about a 4-second loop)…';
   try {
     const workerResponse = await fetch('https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js');
-    if (!workerResponse.ok) throw new Error('GIF worker download failed (HTTP ' + workerResponse.status + '）');
+    if (!workerResponse.ok) throw new Error('GIF worker download failed (HTTP ' + workerResponse.status + ')');
     const workerSource = await workerResponse.text();
     workerUrl = URL.createObjectURL(new Blob([workerSource], { type: 'application/javascript' }));
     const gif = new window.GIF({

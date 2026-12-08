@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080c17">
 <title>Lunar 3D Cosmetic Viewer</title>
+<link rel="preload" href="./fonts/Minecraft-Core.woff" as="font" type="font/woff" crossorigin>
 <style>
 
 /* User-uploaded Minecraft font. Missing glyphs fall back to the existing pixel fonts. */
@@ -14,6 +15,19 @@
   font-style:normal;
   font-weight:100 900;
   font-display:swap;
+  unicode-range:U+0250-036F,U+0500-1FFF,U+2070-209F,U+20C0-20FF,U+27C0-10FFFF;
+}
+/* Small subset of the same font (Latin, Greek, Cyrillic, symbols), preloaded so the UI
+   renders in it right away. The two unicode-ranges do not overlap, so the full file
+   above is only downloaded for other characters such as Chinese. The subset also corrects
+   the "·" and "×" glyphs, which are drawn wrongly in the full file. */
+@font-face{
+  font-family:"MinecraftUser";
+  src:url("./fonts/Minecraft-Core.woff") format("woff");
+  font-style:normal;
+  font-weight:100 900;
+  font-display:block;
+  unicode-range:U+0020-007E,U+00A0-024F,U+0370-03FF,U+0400-04FF,U+2000-206F,U+20A0-20BF,U+2100-27BF;
 }
 @font-face{
   font-family:"LunarPixel";
