@@ -557,6 +557,7 @@ Lunar Style</h1>
  if(new URLSearchParams(location.search).has('noanalytics'))return;
  const run=()=>{try{
  if(document.visibilityState!=='visible')return;
+ if(localStorage.getItem('sjsj48-analytics-optout-v1')==='1')return;
  const key='sjsj48-anonymous-visitor-v1';let id=localStorage.getItem(key);
  if(!id||!/^([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i.test(id)){id=crypto.randomUUID();localStorage.setItem(key,id)}
  const ua=navigator.userAgent;const device=/iPad|Tablet/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'tablet':/Mobile|Android|iPhone/i.test(ua)?'mobile':'desktop';
